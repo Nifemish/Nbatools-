@@ -8371,6 +8371,34 @@ ${detailRow('Current Status', esc(location || status))}
 </table></td></tr></table>
 
 
+
+<style id="zara-real-video-call-v2">
+html body .tpa-call.video-mode{position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;border-radius:0!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top)) 0 calc(112px + env(safe-area-inset-bottom))!important;background:#111!important;color:#fff!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
+html body .tpa-call.video-mode .tpa-call-top{position:absolute!important;top:calc(15px + env(safe-area-inset-top))!important;left:18px!important;right:18px!important;z-index:5!important;padding:0!important;pointer-events:none!important}
+html body .tpa-call.video-mode .tpa-call-id{align-items:flex-start!important;gap:4px!important;max-width:70%!important;text-shadow:0 2px 12px #000!important}
+html body .tpa-call.video-mode .tpa-call-name{font-size:16px!important;font-weight:700!important;text-align:left!important;line-height:1.25!important}
+html body .tpa-call.video-mode .tpa-call-state{display:block!important;order:0!important;font-size:12px!important;color:rgba(255,255,255,.72)!important}
+html body .tpa-call.video-mode .tpa-call-top time{font-size:12px!important;color:rgba(255,255,255,.7)!important}
+html body .tpa-call.video-mode .tpa-orb-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 30%,#343b42 0%,#171a1e 65%,#090a0c 100%)!important;overflow:hidden!important}
+html body .tpa-call.video-mode .tpa-zara-avatar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important}
+html body .tpa-call.video-mode .tpa-zara-avatar canvas{width:100%!important;height:100%!important;display:block!important}
+html body .tpa-call.video-mode .tpa-avatar-loading{z-index:4;top:50%;bottom:auto;transform:translateY(-50%);font-size:14px!important}
+html body .tpa-call.video-mode .tpa-livecam-preview{position:absolute!important;z-index:8!important;right:16px!important;bottom:calc(130px + env(safe-area-inset-bottom))!important;top:auto!important;width:112px!important;height:154px!important;object-fit:cover!important;border-radius:17px!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 10px 35px rgba(0,0,0,.38)!important;background:#202124!important}
+html body .tpa-call.video-mode [data-c=flipcam] b:before{content:'';background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7h-3l-2-2H9L7 7H4a2 2 0 00-2 2v8a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3Cpath d='M5 3l-2 2 2 2M19 21l2-2-2-2'/%3E%3C/svg%3E")!important;background-color:transparent!important;background-size:contain!important}
+html body .tpa-call.video-mode .tpa-call-btns{position:absolute!important;z-index:10!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;min-height:112px!important;padding:16px 20px calc(16px + env(safe-area-inset-bottom))!important;margin:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-around!important;gap:10px!important;background:rgba(24,25,28,.97)!important;border:0!important;border-radius:0!important;box-shadow:0 -10px 35px rgba(0,0,0,.2)!important}
+html body .tpa-call.video-mode .tpa-cb{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;background:transparent!important;border:0!important;color:#fff!important;font-size:11px!important;white-space:nowrap!important}
+html body .tpa-call.video-mode .tpa-cb b{width:58px!important;height:58px!important;border-radius:50%!important;background:#414247!important;display:grid!important;place-items:center!important}
+html body .tpa-call.video-mode .tpa-cb b:before{width:25px!important;height:25px!important;background-color:#fff!important}
+html body .tpa-call.video-mode .tpa-cb.on b{background:#fff!important}
+html body .tpa-call.video-mode .tpa-cb.on b:before{background-color:#202124!important}
+html body .tpa-call.video-mode .tpa-cb.end{flex:1 1 0!important;grid-column:auto!important;justify-self:auto!important}
+html body .tpa-call.video-mode .tpa-cb.end b{background:#f33b42!important}
+html body .tpa-call.video-mode [data-c=spk],html body .tpa-call.video-mode [data-c=pad],html body .tpa-call.video-mode [data-c=look]{display:none!important}
+html body .tpa-call.video-mode .tpa-kp{display:none!important}
+html body .tpa-call.video-mode .tpa-call-cap{display:none!important}
+@media(max-width:380px){html body .tpa-call.video-mode .tpa-cb b{width:52px!important;height:52px!important}html body .tpa-call.video-mode .tpa-livecam-preview{width:92px!important;height:126px!important;bottom:calc(125px + env(safe-area-inset-bottom))!important}}
+</style>
+
 </body></html>`;
 }
 /* Upload shipment product photos to Firebase Storage so email clients receive a real HTTPS image URL. */
@@ -28643,7 +28671,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
 
   /* ===== Voice call mode: hands-free, interruptible. Mic -> browser speech recognition (free) -> GLM (/chat) -> Melo voice ===== */
   var PHONE='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z"/></svg>';
-  var call={on:false,mini:false,muted:false,stream:null,ctx:null,src:null,proc:null,cameraEnabled:false,cameraStream:null,cameraVideo:null,cameraBusy:false,cameraLastQuestion:'',firebaseToken:'',voiceHost:'',t0:0,timer:null,noise:0.008,frames:0,speech:false,buf:[],pre:[],lastVoice:0,startedAt:0,busy:0,q:Promise.resolve(),state:''};
+  var call={on:false,mini:false,muted:false,videoMode:false,avatar:null,avatarReady:false,avatarHook:null,stream:null,ctx:null,src:null,proc:null,cameraEnabled:false,cameraStream:null,cameraVideo:null,cameraBusy:false,cameraLastQuestion:'',firebaseToken:'',voiceHost:'',t0:0,timer:null,noise:0.008,frames:0,speech:false,buf:[],pre:[],lastVoice:0,startedAt:0,busy:0,q:Promise.resolve(),state:''};
   var cEl={};
   function isSpeaking(){ return !!(speechBusy||(curAudio&&!curAudio.paused&&!curAudio.ended)||(synth&&synth.speaking)); }
   function callClock(){ var t=Math.max(0,Math.floor((Date.now()-(call.liveT0||call.t0))/1000)); return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); }
@@ -28651,7 +28679,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     if(cEl.ov) return;
     var ov=document.createElement('div'); ov.className='tpa-call'; ov.hidden=true;
     ov.innerHTML='<div class="tpa-call-top"><div class="tpa-call-id"><span class="tpa-call-state">calling…</span><span class="tpa-call-name">NBA Tools Customer Service</span><time>00:00</time></div></div>'
-      +'<div class="tpa-orb-wrap"><div class="tpa-orb connecting"></div></div><div class="tpa-call-cap"></div>'
+      +'<div class="tpa-orb-wrap"><div class="tpa-orb connecting"></div><div class="tpa-zara-avatar" id="tpa-zara-avatar" hidden></div><div class="tpa-avatar-loading" hidden>Preparing Zara’s video…</div></div><div class="tpa-call-cap"></div>'
       +'<div class="tpa-kp" hidden><div class="tpa-kp-disp"></div><div class="tpa-kp-grid"><button type="button" class="tpa-kk" data-k="1" aria-label="1"><span>1</span><i></i></button><button type="button" class="tpa-kk" data-k="2" aria-label="2"><span>2</span><i>ABC</i></button><button type="button" class="tpa-kk" data-k="3" aria-label="3"><span>3</span><i>DEF</i></button><button type="button" class="tpa-kk" data-k="4" aria-label="4"><span>4</span><i>GHI</i></button><button type="button" class="tpa-kk" data-k="5" aria-label="5"><span>5</span><i>JKL</i></button><button type="button" class="tpa-kk" data-k="6" aria-label="6"><span>6</span><i>MNO</i></button><button type="button" class="tpa-kk" data-k="7" aria-label="7"><span>7</span><i>PQRS</i></button><button type="button" class="tpa-kk" data-k="8" aria-label="8"><span>8</span><i>TUV</i></button><button type="button" class="tpa-kk" data-k="9" aria-label="9"><span>9</span><i>WXYZ</i></button><button type="button" class="tpa-kk" data-k="*" aria-label="*"><span>*</span><i></i></button><button type="button" class="tpa-kk" data-k="0" aria-label="0"><span>0</span><i>+</i></button><button type="button" class="tpa-kk" data-k="#" aria-label="#"><span>#</span><i></i></button></div><div class="tpa-kp-foot"><button type="button" class="tpa-cb end" data-c="end" aria-label="End call"><b></b>End</button><button type="button" class="tpa-kp-hide" data-c="padhide">Hide</button></div></div>'
       +'<div class="tpa-call-btns">'
       +'<button type="button" class="tpa-cb" data-c="spk" aria-label="Speaker"><b></b>Speaker</button>'
@@ -28659,23 +28687,138 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
       +'<button type="button" class="tpa-cb" data-c="pad" aria-label="Keypad"><b></b>Keypad</button>'
       +'<button type="button" class="tpa-cb" data-c="camera" aria-label="Enable camera"><b></b>Camera off</button>'
       +'<button type="button" class="tpa-cb" data-c="look" aria-label="Look now"><b></b>Look now</button>'
-      +'<button type="button" class="tpa-cb end" data-c="end" aria-label="End call"><b></b>End</button></div>';
+      +'<button type="button" class="tpa-cb end" data-c="end" aria-label="End call"><b></b>End</button>'
+      +'<button type="button" class="tpa-cb" data-c="flipcam" aria-label="Switch camera"><b></b>Switch</button></div>';
     panel.appendChild(ov);
     var bar=document.createElement('div'); bar.className='tpa-callbar'; bar.hidden=true;
     bar.innerHTML='<i></i><span>On call · 00:00</span><button type="button" data-c="mute">Mute</button><button type="button" data-c="open">Expand</button><button type="button" class="end" data-c="end">End</button>';
     panel.insertBefore(bar,log);
     try{ var _capEl=ov.querySelector('.tpa-call-cap'); new MutationObserver(function(){ ov.classList.toggle('cap-warn',/problem|no sound|microphone|isn.t available|couldn.t/i.test(_capEl.textContent||'')); }).observe(_capEl,{childList:true,characterData:true,subtree:true}); }catch(e){}
     cEl={ov:ov,bar:bar,orb:ov.querySelector('.tpa-orb'),st:ov.querySelector('.tpa-call-state'),cap:ov.querySelector('.tpa-call-cap'),time:ov.querySelector('time'),btxt:bar.querySelector('span')};
-    var camStyle=document.createElement('style'); camStyle.textContent='.tpa-livecam-preview{position:absolute;right:14px;top:66px;width:104px;height:138px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.28);background:#111;z-index:4}.tpa-cb[data-c=camera].on{background:#16865b;border-color:#16865b}.tpa-call-btns{flex-wrap:wrap}'; document.head.appendChild(camStyle);
+    var camStyle=document.createElement('style'); camStyle.textContent='.tpa-livecam-preview{position:absolute;right:14px;top:66px;width:104px;height:138px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(0,0,0,.28);background:#111;z-index:4}.tpa-cb[data-c=camera].on{background:#16865b;border-color:#16865b}.tpa-call-btns{flex-wrap:wrap}.tpa-call.video-mode{background:radial-gradient(110% 80% at 50% 0%,#253b42,#080d12)}.tpa-call.video-mode .tpa-orb{display:none}.tpa-call.video-mode .tpa-orb-wrap{min-height:0;position:relative;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 50% 20%,rgba(117,164,177,.22),transparent 62%)}.tpa-zara-avatar{position:absolute;inset:0;width:100%;height:100%;min-height:280px}.tpa-zara-avatar canvas{display:block;width:100%!important;height:100%!important}.tpa-avatar-loading{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:12px}.tpa-call.video-mode .tpa-call-cap{max-width:90%;min-height:38px}.tpa-call.video-mode .tpa-call-btns{gap:10px}.tpa-call.video-mode .tpa-cb{width:54px;height:54px}'; document.head.appendChild(camStyle);
     var camPreview=document.createElement('video'); camPreview.className='tpa-livecam-preview'; camPreview.autoplay=true; camPreview.muted=true; camPreview.playsInline=true; camPreview.hidden=true; ov.appendChild(camPreview); call.cameraVideo=camPreview;
     function act(e){ var kk=e.target.closest('[data-k]'); if(kk){ kpPress(kk.getAttribute('data-k')); return; } var b=e.target.closest('[data-c]'); if(!b) return; var c=b.getAttribute('data-c');
-      if(c==='mute') callMute(); else if(c==='camera') voiceCameraToggle(); else if(c==='look') voiceCameraLook('Please describe what you can see in my camera.'); else if(c==='min'){ call.mini=true; callSync(); } else if(c==='spk'){ voiceToggle.click(); callSync(); }
+      if(c==='mute') callMute(); else if(c==='camera') voiceCameraToggle(); else if(c==='flipcam') voiceCameraSwitch(); else if(c==='look') voiceCameraLook('Please describe what you can see in my camera.'); else if(c==='min'){ call.mini=true; callSync(); } else if(c==='spk'){ voiceToggle.click(); callSync(); }
       else if(c==='pad'){ kpToggle(true); } else if(c==='padhide'){ kpToggle(false); }
       else if(c==='open'){ call.mini=false; callSync(); } else if(c==='end') callEnd(); }
     ov.addEventListener('click',act); bar.addEventListener('click',act);
     cEl.orbTap=ov.querySelector('.tpa-orb-wrap'); cEl.orbTap.addEventListener('click',function(){ if(call.on&&isSpeaking()){ bargeIn(); call.lastSpk=0; srTick(); } });
     try{ new MutationObserver(function(ms){ if(!call.on) return; ms.forEach(function(m){ Array.prototype.forEach.call(m.addedNodes,function(n){
       if(n.className&&/tpa-m a/.test(n.className)&&!/typing/.test(n.className)){ var t=(n.innerText||'').trim(); if(t) cEl.cap.textContent=t.slice(0,170); } }); }); }).observe(log,{childList:true}); }catch(e){}
+  }
+  /* ===== Zara full-body realistic 3D avatar (HumanForge + Three.js) =====
+     HumanForge supplies a CC0 realistic human with a Mixamo-compatible rig and ARKit expressions.
+     The avatar is rendered locally in the browser. Speech text from the voice worker drives timed
+     mouth shapes; procedural idle/talking motion animates the torso, head and arms. */
+  var tpAvatarModule=null,tpAvatarImport=null,tpThree=null,tpAvatarScene=null,tpAvatarRenderer=null,tpAvatarCamera=null,tpAvatarClock=null,tpAvatarFrame=0,tpAvatarLastBlink=0,tpAvatarBlinkUntil=0,tpAvatarSpeech=[];
+  var TP_HUMAN_ASSETS='https://cdn.jsdelivr.net/gh/abdulrehman043/humanforge@v0.5.0/assets/human';
+  function tpLoadAvatar(){
+    if(tpAvatarModule) return Promise.resolve(tpAvatarModule);
+    if(!tpAvatarImport) tpAvatarImport=Promise.all([
+      import('https://esm.sh/three@0.186.0'),
+      import('https://esm.sh/humanforge@0.8.1/human?external=three')
+    ]).then(function(a){tpThree=a[0];tpAvatarModule=a[1];return tpAvatarModule;});
+    return tpAvatarImport;
+  }
+  function tpAvatarExpression(name,value){try{if(call.avatar&&typeof call.avatar.setExpression==='function')call.avatar.setExpression(name,value);}catch(e){}}
+  function tpAvatarSpeakText(text){
+    if(!call.videoMode||!call.avatar)return;
+    var words=String(text||'').trim().split(/\s+/).filter(Boolean), now=performance.now(), cursor=now+110;
+    words.forEach(function(w){
+      var syllables=Math.max(1,Math.min(5,(w.match(/[aeiouy]+/gi)||[]).length));
+      var span=Math.max(150,Math.min(520,syllables*105));
+      for(var i=0;i<syllables;i++) tpAvatarSpeech.push({at:cursor+i*(span/syllables),len:Math.min(145,span/syllables*.8),power:.25+Math.random()*.42});
+      cursor+=span+(/[,;:]$/.test(w)?100:0);
+    });
+    call.avatarSpeechUntil=cursor+180;
+  }
+  function tpAvatarBone(match){
+    try{var a=call.avatar&&call.avatar.bones||[];return a.find(function(b){return b&&String(b.name||'').toLowerCase().includes(match.toLowerCase());})||null;}catch(e){return null;}
+  }
+  async function tpAvatarInit(){
+    if(!call.videoMode||!cEl.ov)return;
+    var box=cEl.ov.querySelector('.tpa-zara-avatar'),loading=cEl.ov.querySelector('.tpa-avatar-loading');if(!box)return;
+    box.hidden=false;if(loading){loading.hidden=false;loading.textContent='Preparing Zara’s realistic 3D avatar…';}cEl.ov.classList.add('video-mode');
+    try{
+      var mod=await tpLoadAvatar();if(!call.on||!call.videoMode)return;
+      var THREE=tpThree,renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.setSize(Math.max(1,box.clientWidth),Math.max(1,box.clientHeight));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0x000000,0);box.innerHTML='';box.appendChild(renderer.domElement);
+      var scene=new THREE.Scene();scene.background=null;
+      var camera=new THREE.PerspectiveCamera(31,box.clientWidth/Math.max(1,box.clientHeight),.01,100);camera.position.set(0,1.02,3.15);camera.lookAt(0,.88,0);
+      scene.add(new THREE.HemisphereLight(0xffffff,0x343d48,2.0));
+      var key=new THREE.DirectionalLight(0xffeadb,2.4);key.position.set(-2,3,4);scene.add(key);
+      var fill=new THREE.DirectionalLight(0xc5e1ff,1.1);fill.position.set(2,1,2);scene.add(fill);
+      var pkg=await mod.loadHumanPackage(TP_HUMAN_ASSETS);if(!call.on||!call.videoMode)return;
+      var avatar=new mod.HumanAvatar(pkg);await avatar.setConfig({gender:.96,age:25,muscle:.22,weight:.42,height:.52,hair:'long01',eyes:'brownlight'});
+      if(!call.on||!call.videoMode)return;
+      scene.add(avatar.group);avatar.group.position.set(0,0,0);avatar.group.scale.setScalar(1);
+      tpAvatarScene=scene;tpAvatarRenderer=renderer;tpAvatarCamera=camera;tpAvatarClock=new THREE.Clock();call.avatar=avatar;call.avatarReady=true;
+      if(loading)loading.hidden=true;
+      call.st.textContent='Zara is here';
+      var bones=avatar.bones||[];call.avatarPose={spine:tpAvatarBone('spine'),neck:tpAvatarBone('neck'),head:tpAvatarBone('head'),leftArm:tpAvatarBone('leftarm'),rightArm:tpAvatarBone('rightarm'),leftFore:tpAvatarBone('leftforearm'),rightFore:tpAvatarBone('rightforearm'),leftHand:tpAvatarBone('lefthand'),rightHand:tpAvatarBone('righthand'),base:{}};
+      Object.keys(call.avatarPose).forEach(function(k){var b=call.avatarPose[k];if(b&&b.rotation)call.avatarPose.base[k]={x:b.rotation.x,y:b.rotation.y,z:b.rotation.z};});
+      tpAvatarLastBlink=performance.now()+1800;
+      function frame(){
+        if(!call.on||!call.videoMode||!tpAvatarRenderer||call.avatar!==avatar)return;
+        tpAvatarFrame=requestAnimationFrame(frame);var t=performance.now()/1000,dt=Math.min(.05,tpAvatarClock.getDelta()),speaking=(call.rt&&call.rt.status==='speaking')||performance.now()<(call.avatarSpeechUntil||0);
+        var pose=call.avatarPose||{},base=pose.base||{};
+        function move(k,x,y,z){var b=pose[k],v=base[k];if(!b||!v)return;b.rotation.x=v.x+x;b.rotation.y=v.y+y;b.rotation.z=v.z+z;}
+        if(avatar.group){avatar.group.position.y=Math.sin(t*1.7)*.009;avatar.group.rotation.y=Math.sin(t*.42)*.025;}
+        move('spine',Math.sin(t*1.2)*.018+(speaking?.018:0),0,Math.sin(t*.8)*.012);
+        move('neck',Math.sin(t*.75)*.018,Math.sin(t*.55)*.025,Math.sin(t*.9)*.012);
+        move('head',Math.sin(t*.7)*.025,Math.sin(t*.48)*.045,Math.sin(t*.6)*.012);
+        move('leftArm',speaking?Math.sin(t*2.5)*.11:Math.sin(t*.8)*.025,0,speaking?-.12+Math.sin(t*2.1)*.12:-.025);
+        move('rightArm',speaking?Math.sin(t*2.2+1)*.12:Math.sin(t*.9+1)*.025,0,speaking?.12+Math.sin(t*2.0+1)*.12:.025);
+        move('leftFore',speaking?-.12+Math.sin(t*2.8)*.1:0,0,0);move('rightFore',speaking?-.12+Math.sin(t*2.6+1)*.1:0,0,0);
+        var now=performance.now(),jaw=0;
+        while(tpAvatarSpeech.length&&tpAvatarSpeech[0].at+tpAvatarSpeech[0].len<now)tpAvatarSpeech.shift();
+        for(var i=0;i<tpAvatarSpeech.length;i++){var ph=tpAvatarSpeech[i];if(now>=ph.at&&now<=ph.at+ph.len){var q=(now-ph.at)/ph.len;jaw=Math.max(jaw,ph.power*Math.sin(Math.PI*q));}}
+        if(speaking&&jaw<.07)jaw=.07+Math.abs(Math.sin(t*11))*.09;
+        tpAvatarExpression('jawOpen',jaw);tpAvatarExpression('mouthSmile',speaking?.08:.025);
+        if(now>tpAvatarLastBlink){tpAvatarBlinkUntil=now+125;tpAvatarLastBlink=now+2600+Math.random()*2300;}
+        var blink=now<tpAvatarBlinkUntil?1:0;tpAvatarExpression('eyeBlinkLeft',blink);tpAvatarExpression('eyeBlinkRight',blink);
+        renderer.render(scene,camera);
+      }
+      frame();
+      if(window.ResizeObserver){call.avatarResize=new ResizeObserver(function(){if(!tpAvatarRenderer||!tpAvatarCamera)return;var w=Math.max(1,box.clientWidth),h=Math.max(1,box.clientHeight);tpAvatarRenderer.setSize(w,h,false);tpAvatarCamera.aspect=w/h;tpAvatarCamera.updateProjectionMatrix();});call.avatarResize.observe(box);}
+    }catch(e){console.error('[Zara 3D avatar]',e);if(loading){loading.hidden=false;loading.textContent='Zara’s 3D avatar could not load. Check your connection and reload the call.';}cEl.cap.textContent='The 3D avatar could not load: '+String(e&&e.message||e).slice(0,100);}
+  }
+  function tpAvatarUnhook(){
+    try{cancelAnimationFrame(tpAvatarFrame);}catch(e){}try{if(call.avatarResize)call.avatarResize.disconnect();}catch(e){}
+    try{if(tpAvatarRenderer){tpAvatarRenderer.dispose();if(tpAvatarRenderer.domElement&&tpAvatarRenderer.domElement.parentNode)tpAvatarRenderer.domElement.parentNode.removeChild(tpAvatarRenderer.domElement);}}catch(e){}
+    tpAvatarRenderer=null;tpAvatarScene=null;tpAvatarCamera=null;tpAvatarClock=null;tpAvatarSpeech=[];
+    call.avatar=null;call.avatarReady=false;call.avatarPose=null;call.avatarResize=null;call.avatarSpeechUntil=0;
+  }
+  function tpAvatarUnhook(){tpAvatarUnhookFull();}
+  function tpAvatarUnhookFull(){
+    try{cancelAnimationFrame(tpAvatarFrame);}catch(e){}try{if(call.avatarResize)call.avatarResize.disconnect();}catch(e){}
+    try{if(tpAvatarRenderer){tpAvatarRenderer.dispose();if(tpAvatarRenderer.domElement&&tpAvatarRenderer.domElement.parentNode)tpAvatarRenderer.domElement.parentNode.removeChild(tpAvatarRenderer.domElement);}}catch(e){}
+    tpAvatarRenderer=null;tpAvatarScene=null;tpAvatarCamera=null;tpAvatarClock=null;tpAvatarSpeech=[];
+    call.avatar=null;call.avatarReady=false;call.avatarPose=null;call.avatarResize=null;call.avatarSpeechUntil=0;
+  }
+  function tpCallModePicker(){
+    if(call.on){callEnd();return;}
+    var hb=panel.querySelector('.tpa-hbar');
+    if(!hb){callStart({mode:'voice'});return;}
+    var old=document.getElementById('tpa-call-mode-picker');
+    if(old){old.remove();return;}
+    /* Android-style call menu anchored to the chat header call icon.
+       It is part of the chat panel, not a full-screen modal or outside overlay. */
+    if(getComputedStyle(hb).position==='static') hb.style.position='relative';
+    var menu=document.createElement('div'); menu.id='tpa-call-mode-picker';
+    menu.style.cssText='position:absolute;right:0;top:calc(100% + 13px);z-index:100050;width:min(350px,calc(100vw - 34px));padding:8px 0;background:#15191d;color:#f7f8fa;border:1px solid rgba(255,255,255,.07);border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.48);overflow:hidden;text-align:left;';
+    menu.innerHTML=''
+      +'<button type="button" data-mode="voice" style="display:flex;align-items:center;gap:22px;width:100%;min-height:104px;padding:18px 25px;border:0;background:transparent;color:#f7f8fa;text-align:left;font:500 22px/1.2 system-ui,-apple-system,Segoe UI,sans-serif">'
+      +'<span aria-hidden="true" style="width:34px;flex:0 0 34px;text-align:center;color:#aeb5bb;font-size:31px">&#9742;</span><span>Voice call</span></button>'
+      +'<button type="button" data-mode="video" style="display:flex;align-items:center;gap:22px;width:100%;min-height:104px;padding:18px 25px;border:0;border-top:1px solid rgba(255,255,255,.07);background:transparent;color:#f7f8fa;text-align:left;font:500 22px/1.2 system-ui,-apple-system,Segoe UI,sans-serif">'
+      +'<span aria-hidden="true" style="width:34px;flex:0 0 34px;text-align:center;color:#aeb5bb;font-size:29px">&#9645;</span><span>Video call</span></button>';
+    hb.appendChild(menu);
+    function closeMenu(){if(menu&&menu.parentNode)menu.remove();document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escapeKey,true);}
+    function outside(e){if(!menu.contains(e.target)&&e.target!==$('tpa-call-btn'))closeMenu();}
+    function escapeKey(e){if(e.key==='Escape')closeMenu();}
+    menu.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b)return;var mode=b.getAttribute('data-mode');closeMenu();callStart({mode:mode});});
+    document.addEventListener('pointerdown',outside,true);
+    document.addEventListener('keydown',escapeKey,true);
   }
   function callSync(){
     var on=call.on; cEl.ov.hidden=!(on&&!call.mini); cEl.bar.hidden=!(on&&call.mini);
@@ -28695,7 +28838,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     if(st!=='connecting'&&!call.liveT0) call.liveT0=Date.now();
     if(st===call.state) return; call.state=st;
     cEl.orb.className='tpa-orb '+st; cEl.orb.style.setProperty('--lvl','0'); cEl.ov.classList.toggle('is-connecting',st==='connecting');
-    cEl.st.textContent=cEl.ov.classList.contains('is-ringing')?'calling…':{connecting:'calling…',muted:'Mic muted',thinking:'Thinking…',speaking:'Speaking…',hearing:'Listening…',listening:'Listening…'}[st];
+    cEl.st.textContent=cEl.ov.classList.contains('is-ringing')?'calling…':(call.videoMode&&st==='speaking'?'Zara is speaking':call.videoMode&&st==='thinking'?'Zara is thinking':call.videoMode&&st==='listening'?'Zara is listening':{connecting:'calling…',muted:'Mic muted',thinking:'Thinking…',speaking:'Speaking…',hearing:'Listening…',listening:'Listening…'}[st]);
   }
   /* ===== Ringing tone: plays while the call "rings", before Zara answers ===== */
   var tpRingCtx=null, tpRingNodes=null, tpRingTimer=null;
@@ -28977,7 +29120,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
   (function(){
     var hb=panel.querySelector('.tpa-hbar'); if(!hb) return;
     var b=document.createElement('button'); b.id='tpa-call-btn'; b.type='button'; b.className='tpa-callbtn'; b.setAttribute('aria-label','Start a voice call with Zara'); b.innerHTML=PHONE+'<span>Call</span>';
-    hb.insertBefore(b,voiceToggle); b.addEventListener('click',function(){ if(call.on&&!call.mini) callEnd(); else callStart(); });
+    hb.insertBefore(b,voiceToggle); b.addEventListener('click',function(){ if(call.on&&!call.mini) callEnd(); else if(call.on){call.mini=false;callSync();} else tpCallModePicker(); });
   })();
 
   /* ===== "Hey Zara" wake word: always listening while the app is open and Zara is idle ===== */
@@ -30112,7 +30255,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     if(sportsIntent(text)){ busy=true; sendBtn.disabled=true; try{ sportsReply(); await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
     if(session.task&&session.task!=='webbuild'&&(session.mode==='collect'||session.mode==='confirm')&&tryEditDetails(text)){ busy=true; sendBtn.disabled=true; try{ await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
 
-    if(!call.on && callIntent(text)){ await startCallFromChat(); return; }
+    if(!call.on && callIntent(text)){ await startCallFromChat(false,text); return; }
     if(session.mode==='contact'){ busy=true; sendBtn.disabled=true; try{ await handleContactChat(text); }finally{ busy=false; sendBtn.disabled=false; } return; }
     if(session.mode==='request'){ busy=true; sendBtn.disabled=true; try{ await handleRequestChat(text); }finally{ busy=false; sendBtn.disabled=false; } return; }
     if(!session.task && session.mode==='idle'){ var _vd=vdIntent(text); if(_vd){ startVideoDl(_vd.url); return; } if(waIntent(text)){ waCard(); return; } }
@@ -30179,7 +30322,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
         } else if(act && act.type==='imageedit' && !session.task && session.mode==='idle'){
           startImageEdit(act.data&&act.data.prompt);
         } else if(act && act.type==='call' && !call.on){
-          await startCallFromChat(true);
+          await startCallFromChat(true,text,act.data&&act.data.mode);
         } else if(act && act.type==='look' && !call.on && (!session.task||session.task==='vision') && session.mode==='idle'){
           silentLook(String((act.data&&act.data.question)||text),true);
         }
@@ -30331,6 +30474,13 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
       var n=e&&e.name; cEl.cap.textContent=(n==='NotAllowedError'||n==='SecurityError')?'Camera permission was denied. Allow camera access in your browser settings and try again.':'I could not start your camera. Please try again.';
     }
   }
+  async function voiceCameraSwitch(){
+    if(!call.on)return;
+    var wasOn=call.cameraEnabled; if(!wasOn){await voiceCameraToggle();return;}
+    var old=call.cameraStream,tracks=old?old.getVideoTracks():[],current=tracks[0],facing=(current&&current.getSettings&&current.getSettings().facingMode==='environment')?'user':'environment';
+    try{var next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:960},height:{ideal:720}},audio:false});if(!call.on){next.getTracks().forEach(function(t){t.stop();});return;}call.cameraStream=next;if(call.cameraVideo){call.cameraVideo.srcObject=next;call.cameraVideo.hidden=false;try{await call.cameraVideo.play();}catch(e){}}if(old)old.getTracks().forEach(function(t){t.stop();});}
+    catch(e){cEl.cap.textContent='Could not switch cameras. Your current camera is still active.';}
+  }
   function voiceCameraStop(){
     try{if(call.cameraStream) call.cameraStream.getTracks().forEach(function(t){t.stop();});}catch(e){}
     call.cameraStream=null; call.cameraEnabled=false; call.cameraBusy=false;
@@ -30366,6 +30516,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
   }
   async function callStart(opts){
     if(call.on){call.mini=false;callSync();return;}
+    call.videoMode=!!(opts&&opts.mode==='video');
     var u=currentUser(); if(!u){addMsg('assistant','Sign in first and then we can chat by voice.');return;}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!(window.AudioContext||window.webkitAudioContext)||!window.WebSocket){addMsg('assistant','This browser does not support real-time voice calls. Please use an up-to-date Chrome, Edge or Safari browser.');return;}
     try{wakeStop();}catch(e){}
@@ -30373,7 +30524,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     Object.assign(call,{on:true,mini:false,muted:false,t0:Date.now(),liveT0:0,speech:false,busy:0,state:'connecting',msgStart:msgs.length,log:[],fb:false,useSR:false,sr:null,srOn:false,srDead:false,srErr:0,pend:''});
     try{ resetSession(); }catch(e){}   /* a new call never continues an unfinished job from the chat */
     call.rt={client:null,seen:0,authed:false,status:'connecting',timer:null};
-    voiceOn=true;lsSet(VKEY_ON,'1');setVoiceUI();callBuild();cEl.cap.textContent='';cEl.st.textContent='calling…';try{kpReset();}catch(e){}cEl.orb.className='tpa-orb connecting';callSync();callState();try{tpRingStart();}catch(e){}
+    voiceOn=true;lsSet(VKEY_ON,'1');setVoiceUI();callBuild();cEl.cap.textContent='';cEl.st.textContent='calling…';try{kpReset();}catch(e){}cEl.orb.className='tpa-orb connecting';if(call.videoMode){cEl.ov.classList.add('video-mode');var avVideo=cEl.ov.querySelector('.tpa-zara-avatar');if(avVideo)avVideo.hidden=false;tpAvatarInit();voiceCameraToggle();}else{cEl.ov.classList.remove('video-mode');var av=cEl.ov.querySelector('.tpa-zara-avatar');if(av)av.hidden=true;}callSync();callState();try{tpRingStart();}catch(e){}
     clearInterval(call.timer);call.timer=setInterval(function(){if(call.on&&ended)callEnd();else callState();},200);
     try{
       var token=await u.getIdToken(); call.firebaseToken=token; if(!call.on)return;
@@ -30419,6 +30570,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
           var d=rtEventValue(ev); if(typeof d==='string'){try{d=JSON.parse(d);}catch(e){}}
           if(!d||!call.on||call.rt!==rt)return;
           if(d.type==='trackport_camera_context_ok'){ cEl.cap.textContent='Camera context is ready.'; return; }
+          if(d.type==='trackport_speech_text'){tpAvatarSpeakText(String(d.text||''));return;}
           if(d.type==='trackport_reply_start'){
             rt.replyOpen=true; clearTimeout(rt.replyT);
             rt.replyT=setTimeout(function(){ if(call.on&&call.rt===rt){ rt.replyOpen=false; try{ rtAutoMic(rt); }catch(e){} } },30000);   /* safety: never stay muted if the end signal is lost */
@@ -30523,20 +30675,37 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
      2) "okay bye" / "that's all" on the call hangs up after Zara's goodbye.
      3) When the call ends, the details gathered on the call are sent to the Worker (/handoff), loaded into the
         chat's guided flow, and the chat carries on: it asks only what is missing, then asks you to confirm. */
+  function callModeFromText(raw,forced){
+    var f=String(forced||'').toLowerCase();
+    if(f==='video'||f==='videocall'||f==='video_call') return 'video';
+    if(f==='voice'||f==='voicecall'||f==='voice_call') return 'voice';
+    var t=norm(raw);
+    return /\b(video|videocall|face ?to ?face|camera call)\b/.test(t) ? 'video' : 'voice';
+  }
   function callIntent(raw){
-    var t=norm(raw); if(!t||t.length>140) return false;
+    var t=norm(raw); if(!t||t.length>180) return false;
     if(/\b(don t|dont|do not|no need|never|stop|cancel|without)\b/.test(t)) return false;
     return /\b(call|phone|ring)\s+me\b/.test(t)
-      || /\b(talk|speak|chat|continue)\b.{0,30}\b(on|over|via|through|by)\s+(a |the |voice |phone )*(phone|call|voice)\b/.test(t)
-      || /\b(start|begin|make|have|hop on|jump on|lets do|let s do|go on)\s+(a |the |our )*(voice|phone) call\b/.test(t)
-      || /\bswitch to (a |the )?(voice|phone|call)\b/.test(t);
+      || (/\b(video|voice) call\b/.test(t) && /\b(call|start|make|begin|have|join|connect|ring)\b/.test(t))
+      || /\b(talk|speak|chat|continue)\b.{0,40}\b(on|over|via|through|by)\s+(a |the |video |voice |phone )*(video|phone|call|voice)\b/.test(t)
+      || /\b(start|begin|make|have|hop on|jump on|lets do|let s do|go on)\s+(a |the |our )*(video|voice|phone) call\b/.test(t)
+      || /\bswitch to (a |the )?(video|voice|phone|call)\b/.test(t);
   }
-  async function startCallFromChat(quiet){
-    if(call.on){ call.mini=false; callSync(); return; }
-    if(!quiet) addMsg('assistant',pickOf(["Sure! Calling you now. Allow the microphone if your browser asks.","Of course! Starting our call now. Allow the mic if it asks.","Yes, let's talk! Calling you now. Allow the mic if your browser asks."]));
+  async function startCallFromChat(quiet,requestedText,forcedMode){
+    var mode=callModeFromText(requestedText,forcedMode);
+    if(call.on){
+      call.mini=false;
+      if(mode==='video'&&!call.videoMode){
+        call.videoMode=true;
+        try{ callBuild(); cEl.ov.classList.add('video-mode'); var av=cEl.ov.querySelector('.tpa-zara-avatar'); if(av) av.hidden=false; tpAvatarInit(); if(!call.cameraEnabled) voiceCameraToggle(); }
+        catch(e){ console.error('[Zara video upgrade]',e); }
+      }
+      callSync(); return;
+    }
+    if(!quiet) addMsg('assistant',mode==='video'?'Starting our video call now. Please allow camera and microphone access when your browser asks.':'Starting our voice call now. Please allow microphone access when your browser asks.');
     try{ await outQ; }catch(e){}
     for(var i=0;i<50&&isSpeaking();i++) await sleep(100);
-    if(!call.on) callStart();
+    if(!call.on) callStart({mode:mode});
   }
   /* Strong goodbyes always count. Softer ones ("it's okay", "that's all") only count right after Zara asked if there is anything else,
      so a detail like "2 kg, that's all I know" never hangs up the call by mistake. */
@@ -30703,7 +30872,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     call.log=[]; call.msgStart=0; callPurge();
     if(rt){ clearTimeout(rt.byeT); clearTimeout(rt.unmuteT); clearTimeout(rt.replyT); }
     if(rt&&rt.client){try{rt.client.endCall();}catch(e){}try{rt.client.disconnect();}catch(e){}}
-    call.rt=null;call.stream=null;call.ctx=null;call.src=null;call.proc=null;call.speech=false;callSync();
+    call.rt=null;call.stream=null;call.ctx=null;call.src=null;call.proc=null;call.speech=false;tpAvatarUnhook();call.videoMode=false;try{cEl.ov.classList.remove('video-mode');var avbox=cEl.ov.querySelector('.tpa-zara-avatar');if(avbox)avbox.hidden=true;}catch(e){}callSync();
     if(!ended)addMsg('assistant','Call ended ('+t+'). You can keep typing or call again anytime.');
     callHandoff(callTr);
   }
@@ -33449,7 +33618,35 @@ function extractHtml(raw){var t=String(raw||'').trim(),a=t.indexOf('```'),b=-1;i
 async function build(){var d=document.getElementById('tp-webbuild-modal'),name=d.querySelector('#tp-wb-name').value.trim(),email=d.querySelector('#tp-wb-email').value.trim().toLowerCase(),extra=d.querySelector('#tp-wb-prompt').value.trim(),btn=d.querySelector('#tp-wb-generate'),prog=d.querySelector('#tp-wb-progress');if(!name)return alert('Enter an application name.');var tpl=TPL_TYPES.indexOf(selected)>=0;if(!tpl){if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert('Enter a valid admin email address.');if(!extra)return alert('Add a build prompt.');}var __au=null;try{__au=(typeof firebaseAuth!=='undefined'&&firebaseAuth&&firebaseAuth.currentUser)||(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser)||null}catch(e){}if(!__au)return alert('Please sign in to Nbatools before building an app.');if(tpl&&!email)email=String(__au.email||'').toLowerCase();btn.disabled=true;prog.style.display='block';var pg=wbMakeProgress(prog);try{var token=await __au.getIdToken(),prompt=makePrompt(name,email,selected,extra),ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort()},280000);var html=tpl?await wbTplRun(selected,Object.assign({appName:name,defaultEmail:email},wbCollect(d,selected)),pg):await wbFetchHtml(token,prompt,ctrl,email,pg);clearTimeout(timer);if(html.length>500000)throw new Error('This app is too large for the current secure order storage limit. Ask Zara to generate a more compact version.');var id='wb_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),item={id:id,name:name+' — Web App',appName:name,adminEmail:email,buildType:selected,priceNgn:PRICE,desc:'Custom '+presets[selected].title+' HTML application.'+(email?' Admin: '+email:''),customBuild:true,html:html,createdMs:Date.now()};putBuild(item);generated=item;pg.done(html.length);closeBuilder();addAssistant('Your '+name+' app is ready! I have created a preview for you. The original HTML has been added to your cart for ₦30,000. After your payment is approved, you can download the HTML and hosting instructions.');showPreview(item);try{var S=window.tpStore;if(S&&S.cart){if(S.cart.indexOf(id)<0)S.cart.push(id);localStorage.setItem('tpStoreCart:'+uid(),JSON.stringify(S.cart));if(typeof nav==='function')nav('cart');}}catch(e){console.warn('Cart integration',e)}if(window.tpStore&&typeof window.tpStore==='object'){/* refresh cart UI */setTimeout(function(){try{var el=document.getElementById('tp-cart-body');if(el)el.innerHTML='';if(typeof window.tpStoreCheckout==='function'){}location.hash='#cart'}catch(e){}},150)}
 }catch(e){pg.fail(e&&e.message);console.error('[Web Build]',e);alert(e&&e.message||'Could not build the app. Please try again.')}finally{btn.disabled=false;prog.style.display='none'}}
 function showPreview(item){var old=document.getElementById('tp-webbuild-preview');if(old)old.remove();var d=document.createElement('div');d.id='tp-webbuild-preview';d.className='on';previewUrl=previewUrlFor(item);d.innerHTML='<div style="width:100%;max-width:1240px"><div class="tp-wb-preview-top"><b>'+esc(item.appName)+' · WATERMARKED PREVIEW</b><div><button class="tp-wb-secondary" id="tp-wb-copy">Copy preview link</button> <button class="tp-wb-secondary" id="tp-wb-preview-close">Close</button></div></div><div class="tp-wb-preview-wrap"><iframe class="tp-wb-preview-frame" title="Watermarked web app preview" sandbox="allow-scripts allow-forms allow-same-origin" src="'+previewUrl+'"></iframe></div><p style="color:#fff;font-size:12px">Preview only · Original HTML is locked until the ₦30,000 order is paid and approved.</p></div>';document.body.appendChild(d);d.querySelector('#tp-wb-preview-close').onclick=function(){d.remove();previewUrl=''};d.querySelector('#tp-wb-copy').onclick=async function(){try{await navigator.clipboard.writeText(previewUrl);this.textContent='Copied'}catch(e){prompt('Preview URL (available in this browser session)',previewUrl)}};}
-function wm(html){var svg="<svg xmlns='http://www.w3.org/2000/svg' width='760' height='520'><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' transform='rotate(-27 380 260)' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='118' letter-spacing='6' fill='rgba(255,255,255,.5)' stroke='rgba(0,0,0,.55)' stroke-width='3'>NBATOOLS</text></svg>";var css='html body #nbt-wm{position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;opacity:1!important;background:url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'") center/760px 520px repeat!important}';var tag='<style>'+css+'</style><div id="nbt-wm" aria-hidden="true"></div>';var i=html.toLowerCase().lastIndexOf('</body>');return i>=0?html.slice(0,i)+tag+html.slice(i):html+tag}
+function wm(html){var svg="<svg xmlns='http://www.w3.org/2000/svg' width='760' height='520'><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' transform='rotate(-27 380 260)' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='118' letter-spacing='6' fill='rgba(255,255,255,.5)' stroke='rgba(0,0,0,.55)' stroke-width='3'>NBATOOLS</text></svg>";var css='html body #nbt-wm{position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;opacity:1!important;background:url("data:image/svg+xml;utf8,'+encodeURIComponent(svg)+'") center/760px 520px repeat!important}';var tag='<style>'+css+'</style><div id="nbt-wm" aria-hidden="true"></div>';var i=html.toLowerCase().lastIndexOf('
+<style id="zara-real-video-call-v2">
+html body .tpa-call.video-mode{position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;border-radius:0!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top)) 0 calc(112px + env(safe-area-inset-bottom))!important;background:#111!important;color:#fff!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
+html body .tpa-call.video-mode .tpa-call-top{position:absolute!important;top:calc(15px + env(safe-area-inset-top))!important;left:18px!important;right:18px!important;z-index:5!important;padding:0!important;pointer-events:none!important}
+html body .tpa-call.video-mode .tpa-call-id{align-items:flex-start!important;gap:4px!important;max-width:70%!important;text-shadow:0 2px 12px #000!important}
+html body .tpa-call.video-mode .tpa-call-name{font-size:16px!important;font-weight:700!important;text-align:left!important;line-height:1.25!important}
+html body .tpa-call.video-mode .tpa-call-state{display:block!important;order:0!important;font-size:12px!important;color:rgba(255,255,255,.72)!important}
+html body .tpa-call.video-mode .tpa-call-top time{font-size:12px!important;color:rgba(255,255,255,.7)!important}
+html body .tpa-call.video-mode .tpa-orb-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 30%,#343b42 0%,#171a1e 65%,#090a0c 100%)!important;overflow:hidden!important}
+html body .tpa-call.video-mode .tpa-zara-avatar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important}
+html body .tpa-call.video-mode .tpa-zara-avatar canvas{width:100%!important;height:100%!important;display:block!important}
+html body .tpa-call.video-mode .tpa-avatar-loading{z-index:4;top:50%;bottom:auto;transform:translateY(-50%);font-size:14px!important}
+html body .tpa-call.video-mode .tpa-livecam-preview{position:absolute!important;z-index:8!important;right:16px!important;bottom:calc(130px + env(safe-area-inset-bottom))!important;top:auto!important;width:112px!important;height:154px!important;object-fit:cover!important;border-radius:17px!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 10px 35px rgba(0,0,0,.38)!important;background:#202124!important}
+html body .tpa-call.video-mode [data-c=flipcam] b:before{content:'';background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7h-3l-2-2H9L7 7H4a2 2 0 00-2 2v8a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3Cpath d='M5 3l-2 2 2 2M19 21l2-2-2-2'/%3E%3C/svg%3E")!important;background-color:transparent!important;background-size:contain!important}
+html body .tpa-call.video-mode .tpa-call-btns{position:absolute!important;z-index:10!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;min-height:112px!important;padding:16px 20px calc(16px + env(safe-area-inset-bottom))!important;margin:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-around!important;gap:10px!important;background:rgba(24,25,28,.97)!important;border:0!important;border-radius:0!important;box-shadow:0 -10px 35px rgba(0,0,0,.2)!important}
+html body .tpa-call.video-mode .tpa-cb{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;background:transparent!important;border:0!important;color:#fff!important;font-size:11px!important;white-space:nowrap!important}
+html body .tpa-call.video-mode .tpa-cb b{width:58px!important;height:58px!important;border-radius:50%!important;background:#414247!important;display:grid!important;place-items:center!important}
+html body .tpa-call.video-mode .tpa-cb b:before{width:25px!important;height:25px!important;background-color:#fff!important}
+html body .tpa-call.video-mode .tpa-cb.on b{background:#fff!important}
+html body .tpa-call.video-mode .tpa-cb.on b:before{background-color:#202124!important}
+html body .tpa-call.video-mode .tpa-cb.end{flex:1 1 0!important;grid-column:auto!important;justify-self:auto!important}
+html body .tpa-call.video-mode .tpa-cb.end b{background:#f33b42!important}
+html body .tpa-call.video-mode [data-c=spk],html body .tpa-call.video-mode [data-c=pad],html body .tpa-call.video-mode [data-c=look]{display:none!important}
+html body .tpa-call.video-mode .tpa-kp{display:none!important}
+html body .tpa-call.video-mode .tpa-call-cap{display:none!important}
+@media(max-width:380px){html body .tpa-call.video-mode .tpa-cb b{width:52px!important;height:52px!important}html body .tpa-call.video-mode .tpa-livecam-preview{width:92px!important;height:126px!important;bottom:calc(125px + env(safe-area-inset-bottom))!important}}
+</style>
+
+</body>');return i>=0?html.slice(0,i)+tag+html.slice(i):html+tag}
 var puCache={};
 function previewUrlFor(item){if(puCache[item.id])return puCache[item.id];var u=URL.createObjectURL(new Blob([wm(item.html)],{type:'text/html'}));puCache[item.id]=u;return u}
 function curUser(){try{return (typeof firebaseAuth!=='undefined'&&firebaseAuth&&firebaseAuth.currentUser)||(window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser)||null}catch(e){return null}}
@@ -33463,5 +33660,33 @@ function bind(){window.tpOpenWebBuilder=openBuilder;try{mountPage()}catch(e){}va
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();setInterval(bind,1200);
 })();
 </script>
+
+<style id="zara-real-video-call-v2">
+html body .tpa-call.video-mode{position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;border-radius:0!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top)) 0 calc(112px + env(safe-area-inset-bottom))!important;background:#111!important;color:#fff!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
+html body .tpa-call.video-mode .tpa-call-top{position:absolute!important;top:calc(15px + env(safe-area-inset-top))!important;left:18px!important;right:18px!important;z-index:5!important;padding:0!important;pointer-events:none!important}
+html body .tpa-call.video-mode .tpa-call-id{align-items:flex-start!important;gap:4px!important;max-width:70%!important;text-shadow:0 2px 12px #000!important}
+html body .tpa-call.video-mode .tpa-call-name{font-size:16px!important;font-weight:700!important;text-align:left!important;line-height:1.25!important}
+html body .tpa-call.video-mode .tpa-call-state{display:block!important;order:0!important;font-size:12px!important;color:rgba(255,255,255,.72)!important}
+html body .tpa-call.video-mode .tpa-call-top time{font-size:12px!important;color:rgba(255,255,255,.7)!important}
+html body .tpa-call.video-mode .tpa-orb-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;border-radius:0!important;background:radial-gradient(ellipse at 50% 30%,#343b42 0%,#171a1e 65%,#090a0c 100%)!important;overflow:hidden!important}
+html body .tpa-call.video-mode .tpa-zara-avatar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important}
+html body .tpa-call.video-mode .tpa-zara-avatar canvas{width:100%!important;height:100%!important;display:block!important}
+html body .tpa-call.video-mode .tpa-avatar-loading{z-index:4;top:50%;bottom:auto;transform:translateY(-50%);font-size:14px!important}
+html body .tpa-call.video-mode .tpa-livecam-preview{position:absolute!important;z-index:8!important;right:16px!important;bottom:calc(130px + env(safe-area-inset-bottom))!important;top:auto!important;width:112px!important;height:154px!important;object-fit:cover!important;border-radius:17px!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:0 10px 35px rgba(0,0,0,.38)!important;background:#202124!important}
+html body .tpa-call.video-mode [data-c=flipcam] b:before{content:'';background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7h-3l-2-2H9L7 7H4a2 2 0 00-2 2v8a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3Cpath d='M5 3l-2 2 2 2M19 21l2-2-2-2'/%3E%3C/svg%3E")!important;background-color:transparent!important;background-size:contain!important}
+html body .tpa-call.video-mode .tpa-call-btns{position:absolute!important;z-index:10!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;min-height:112px!important;padding:16px 20px calc(16px + env(safe-area-inset-bottom))!important;margin:0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-around!important;gap:10px!important;background:rgba(24,25,28,.97)!important;border:0!important;border-radius:0!important;box-shadow:0 -10px 35px rgba(0,0,0,.2)!important}
+html body .tpa-call.video-mode .tpa-cb{width:auto!important;min-width:0!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;background:transparent!important;border:0!important;color:#fff!important;font-size:11px!important;white-space:nowrap!important}
+html body .tpa-call.video-mode .tpa-cb b{width:58px!important;height:58px!important;border-radius:50%!important;background:#414247!important;display:grid!important;place-items:center!important}
+html body .tpa-call.video-mode .tpa-cb b:before{width:25px!important;height:25px!important;background-color:#fff!important}
+html body .tpa-call.video-mode .tpa-cb.on b{background:#fff!important}
+html body .tpa-call.video-mode .tpa-cb.on b:before{background-color:#202124!important}
+html body .tpa-call.video-mode .tpa-cb.end{flex:1 1 0!important;grid-column:auto!important;justify-self:auto!important}
+html body .tpa-call.video-mode .tpa-cb.end b{background:#f33b42!important}
+html body .tpa-call.video-mode [data-c=spk],html body .tpa-call.video-mode [data-c=pad],html body .tpa-call.video-mode [data-c=look]{display:none!important}
+html body .tpa-call.video-mode .tpa-kp{display:none!important}
+html body .tpa-call.video-mode .tpa-call-cap{display:none!important}
+@media(max-width:380px){html body .tpa-call.video-mode .tpa-cb b{width:52px!important;height:52px!important}html body .tpa-call.video-mode .tpa-livecam-preview{width:92px!important;height:126px!important;bottom:calc(125px + env(safe-area-inset-bottom))!important}}
+</style>
+
 </body>
 </html>
