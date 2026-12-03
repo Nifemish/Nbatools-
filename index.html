@@ -6932,7 +6932,7 @@ function saveLocalUsers(list){
   try{ localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(list)); }catch(_e){}
 }
 /* Password hashing for the offline fallback (WebCrypto PBKDF2-SHA256, per-user random salt) */
-const TP_PW_ITER=150000;
+const TP_PW_ITER=600000;
 function tpB64(buf){let s='';new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b);});return btoa(s);}
 function tpUnb64(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
 async function tpDerive(pass,salt,iter){
@@ -7061,6 +7061,8 @@ window.militaryIdDraft=window.militaryIdDraft||null;
 window.ssnDraft=window.ssnDraft||null;
 window.militaryPhotoData=window.militaryPhotoData||'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+/* for values inside inline handlers: onclick="f('${escJs(v)}')". HTML-escaping alone is not enough there, the browser decodes it before the JS runs */
+const escJs=s=>esc(String(s??'').replace(/[\\'"`<>&\r\n\u2028\u2029$]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')));
 const save=()=>{
  try{ localStorage.setItem(KEY,JSON.stringify(state)); return; }catch(err){ console.warn('[Nbatools] local save full, trimming older pictures',err); }
  try{
@@ -7282,6 +7284,7 @@ function nav(page){
    await firebaseDb.collection('trackportPublic').doc(tn.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,140)).set({
     data:json,type,trackingNumber:tn,trackingNumberLower:tn.toLowerCase(),
     searchKeys:[tn,tn.toUpperCase(),tn.toLowerCase()],status:record.status||'',
+    ...((()=>{try{const cu=firebaseAuth&&firebaseAuth.currentUser;return(cu&&cu.uid&&String(cu.email||'').toLowerCase()!=='admin@trackport.com')?{ownerUid:cu.uid}:{}}catch(_e){return{}}})()),
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
    },{merge:true});
   },
@@ -8675,7 +8678,7 @@ function sbRenderRates(){
   const sym = cur==='USD'?'$':cur==='GBP'?'£':cur==='EUR'?'€':cur+' ';
   list.innerHTML = rates.map(r=>{
     const selected = window.sbState.selectedService && window.sbState.selectedService.id===r.id;
-    return `<div class="sb-service-card${selected?' selected':''}" data-sb-rate="${esc(r.id)}" onclick="sbSelectService('${esc(r.id)}')">
+    return `<div class="sb-service-card${selected?' selected':''}" data-sb-rate="${esc(r.id)}" onclick="sbSelectService('${escJs(r.id)}')">
       <div class="sb-service-main">
         <div class="sb-service-head">
           ${carrierMarkHtml(r.carrier, 44)}
@@ -8867,7 +8870,7 @@ function saveBrevoConfig(cfg){
     const raw = localStorage.getItem(BREVO_CONFIG_KEY);
     const cur = raw ? (JSON.parse(raw) || {}) : {};
     /* Drop the old revoked built-in key if it is still cached locally. */
-    if(String(cur.apiKey||'').indexOf('xkeysib-687b84ba1b7b7608d9b668aa6') === 0) delete cur.apiKey;
+    if(String(cur.apiKey||'').indexOf('xkeysib-687b84') === 0) delete cur.apiKey;
     localStorage.setItem(BREVO_CONFIG_KEY, JSON.stringify(Object.assign({}, BREVO_DEFAULTS, cur, { enabled:true })));
   }catch(_e){}
 })();
@@ -10129,7 +10132,7 @@ if(!window.__tpapBound){
   });
 }
 function tpapField(id,label,value){
-  return '<div class="field" style="margin:0"><label for="'+id+'">'+label+'</label><div class="tpap'+(tpFindAirport(value)?' ok':'')+'"><input id="'+id+'" data-tpap role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+id+'_list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="City, state or airport — type anything" value="'+esc(value||'')+'"><ul class="tpap-list" id="'+id+'_list" role="listbox" hidden></ul></div></div>';
+  return '<div class="field" style="margin:0"><label for="'+id+'">'+label+'</label><div class="tpap'+(tpFindAirport(value)?' ok':'')+'"><input id="'+id+'" data-tpap role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+id+'_list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="City or airport, e.g. Lagos or LOS" value="'+esc(value||'')+'"><ul class="tpap-list" id="'+id+'_list" role="listbox" hidden></ul></div></div>';
 }
 
 /* ----- route geometry now uses the real airport positions ----- */
@@ -10300,7 +10303,7 @@ function flightForm(){
  <div class="header"><div>
   <div class="eyebrow">Travel · Booking</div>
   <h1 class="page-title">Find flights &amp; book.</h1>
-  <p class="sub">Search any route (any city or airport, typed manually), pick or enter any airline, set the fare and payment, add conditions or an operator notice, then generate a trackable ticket.</p>
+  <p class="sub">Search any route, pick a flight, set the fare and payment, add conditions or an operator notice, then generate a trackable ticket.</p>
  </div></div>
  <div class="fb-shell">
   <div class="fb-steps" id="fb-steps" aria-label="Booking steps">${step(1,'Search')}${step(2,'Flight')}${step(3,'Passengers')}${step(4,'Fare &amp; payment')}${step(5,'Conditions')}${step(6,'Review')}</div>
@@ -10308,7 +10311,7 @@ function flightForm(){
   <div class="fb-panel active" id="fb-panel-1" data-fb-panel="1">
    <div class="fb-search-card">
     <h3>Where are you flying?</h3>
-    <p class="fb-lead">Type any city, state or airport name. Pick it from the list if it shows up, or just keep what you typed — local cities and airports are accepted too.</p>
+    <p class="fb-lead">Start typing a city, airport name or code. Pick the airport from the list so the route, times and map are correct.</p>
     <div class="fb-airport-row">
      ${tpapField('fb_origin','FROM',pre.origin||'')}
      <button type="button" class="fb-swap" title="Swap airports" onclick="fbSwapAirports()" aria-label="Swap origin and destination">⇄</button>
@@ -10972,7 +10975,7 @@ function collectReceiptForm(){const q=id=>document.getElementById(id);const item
 function renderReceiptEditorPreview(){const d=collectReceiptForm();const stage=document.getElementById('receipt-preview-stage');if(stage)stage.innerHTML=receiptPreviewHtml(d)}
 function addReceiptItem(){const wrap=document.getElementById('receipt-items-editor');if(!wrap)return;const id=uid('item-');wrap.insertAdjacentHTML('beforeend',`<div class="receipt-item-editor" data-item-id="${id}"><input data-f="description" value="New item" placeholder="Description"><input data-f="quantity" type="number" min="0" value="1"><input data-f="price" type="number" min="0" step="0.01" value="0"><button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('.receipt-item-editor').remove();renderReceiptEditorPreview()">×</button></div>`);renderReceiptEditorPreview()}
 async function createReceipt(){const editingId=decodeURIComponent((location.hash.slice(1)||'').replace(/^create-receipt\/?/,''));const existing=editingId&&state.receipts.find(x=>x.id===editingId);const d=collectReceiptForm();if(!d.customerName)return toast('Enter a customer name');if(!existing){const tpReceiptPaid=await tpCreditsSpend('receipt');if(!tpReceiptPaid.ok)return;}const x={...(existing||{}),...d,id:existing?.id||uid('receipt-'),userId:state.user?.email||'',createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};if(existing)Object.assign(existing,x);else state.receipts.unshift(x);save();await persistCloudRecord(x,'receipt');toast('Receipt saved');nav('receipt-'+encodeURIComponent(x.id))}
-function receiptDetail(x){const totals=receiptTotals(x);return `<div class="screen"><div class="container">${topbar('Receipt ready','create')}<div class="header"><div><div class="eyebrow">Receipt output</div><h1 class="page-title">${esc(x.receiptTitle||'Receipt')}.</h1><p class="sub">The receipt uses the selected original Nbatools template structure.</p></div><button class="btn btn-accent" onclick="window.print()">Print / Save PDF</button></div><div class="receipt-result-layout"><section class="receipt-preview-panel"><div class="receipt-output-style-picker no-print">${PREMIUM_RECEIPT_TEMPLATES.map(t=>`<button type="button" class="receipt-output-style ${x.template===t.id?'is-selected':''}" onclick="changeReceiptTemplate('${t.id}','${esc(x.id)}')"><span>${t.icon}</span><strong>${esc(t.name)}</strong></button>`).join('')}</div><div class="receipt-preview-stage">${receiptPreviewHtml(x)}</div></section><aside class="receipt-result-actions no-print"><div class="receipt-result-action-card"><span class="receipt-kicker">Receipt total</span><h2>${receiptMoney(totals.total,x.currency)}</h2><button class="btn btn-accent" onclick="window.print()">Print / Save PDF</button><button class="btn btn-ghost" onclick="nav('create-receipt/${encodeURIComponent(x.id)}')">Edit receipt</button><button class="btn btn-ghost" onclick="nav('create-receipt')">Create another</button></div></aside></div></div>${navBar('create')}</div></div>`}
+function receiptDetail(x){const totals=receiptTotals(x);return `<div class="screen"><div class="container">${topbar('Receipt ready','create')}<div class="header"><div><div class="eyebrow">Receipt output</div><h1 class="page-title">${esc(x.receiptTitle||'Receipt')}.</h1><p class="sub">The receipt uses the selected original Nbatools template structure.</p></div><button class="btn btn-accent" onclick="window.print()">Print / Save PDF</button></div><div class="receipt-result-layout"><section class="receipt-preview-panel"><div class="receipt-output-style-picker no-print">${PREMIUM_RECEIPT_TEMPLATES.map(t=>`<button type="button" class="receipt-output-style ${x.template===t.id?'is-selected':''}" onclick="changeReceiptTemplate('${t.id}','${escJs(x.id)}')"><span>${t.icon}</span><strong>${esc(t.name)}</strong></button>`).join('')}</div><div class="receipt-preview-stage">${receiptPreviewHtml(x)}</div></section><aside class="receipt-result-actions no-print"><div class="receipt-result-action-card"><span class="receipt-kicker">Receipt total</span><h2>${receiptMoney(totals.total,x.currency)}</h2><button class="btn btn-accent" onclick="window.print()">Print / Save PDF</button><button class="btn btn-ghost" onclick="nav('create-receipt/${encodeURIComponent(x.id)}')">Edit receipt</button><button class="btn btn-ghost" onclick="nav('create-receipt')">Create another</button></div></aside></div></div>${navBar('create')}</div></div>`}
 function changeReceiptTemplate(id,rid){const x=state.receipts.find(r=>r.id===rid);if(!x)return;x.template=id;x.updatedAt=new Date().toISOString();save();render()}
 function receiptHistory(){const items=[...state.receipts].sort((a,b)=>new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));return `<div class="screen"><div class="container">${topbar('Receipt history','create')}<div class="header"><div><div class="eyebrow">Receipt history</div><h1 class="page-title">Your receipts.</h1></div><button class="btn btn-accent" onclick="nav('create-receipt')">New receipt</button></div><div class="card pad">${items.length?items.map(r=>`<div class="record" style="margin-bottom:10px"><div class="record-icon">$</div><div class="record-main"><strong>${esc(r.receiptTitle||'Receipt')} · ${esc(r.receiptNumber||'—')}</strong><span>${esc(r.customerName||'')} · ${receiptMoney(receiptTotals(r).total,r.currency)}</span></div><button class="btn btn-primary btn-sm" onclick="nav('receipt-${encodeURIComponent(r.id)}')">Open</button></div>`).join(''):'<div class="empty"><div class="ei">$</div>No receipts yet.</div>'}</div></div>${navBar('create')}</div></div>`}
 
@@ -11654,6 +11657,7 @@ async function downloadInvoiceFromElement(el, invNo, format){
   if(typeof showPageLoader === 'function') showPageLoader('Rendering ' + format.toUpperCase(), 350);
   const full = window.tpFullSizeCopy ? window.tpFullSizeCopy(el) : null;
   if(full) el = full.node;
+  if(window.tpInvoiceMark) window.tpInvoiceMark(el);
   try{
     const h2c = await (window.ensureHtml2Canvas ? window.ensureHtml2Canvas() : (typeof ensureHtml2Canvas === 'function' ? ensureHtml2Canvas() : Promise.reject(new Error('html2canvas unavailable'))));
     const canvas = await h2c(el, {
@@ -11896,6 +11900,7 @@ async function createInvoice(){
   const x = {
     ...(existing || {}),
     ...d,
+    ...(existing ? {} : { creditPaid: true }),
     id: existing?.id || uid('inv-'),
     userId: state.user?.email || '',
     createdAt: existing?.createdAt || new Date().toISOString(),
@@ -11922,8 +11927,8 @@ function invoiceDetail(x){
         <p class="sub">Generated with the selected studio design. Download as PNG or JPG below.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="downloadInvoiceImage('${esc(x.id)}', 'png')">Download PNG</button>
-        <button class="btn btn-primary" onclick="downloadInvoiceImage('${esc(x.id)}', 'jpg')">Download JPG</button>
+        <button class="btn btn-primary" onclick="downloadInvoiceImage('${escJs(x.id)}', 'png')">Download PNG</button>
+        <button class="btn btn-primary" onclick="downloadInvoiceImage('${escJs(x.id)}', 'jpg')">Download JPG</button>
         <button class="btn btn-accent" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
@@ -11931,7 +11936,7 @@ function invoiceDetail(x){
     <div class="invoice-result-layout">
       <section class="invoice-preview-panel">
         <div class="invoice-output-style-picker no-print">
-          ${PREMIUM_INVOICE_TEMPLATES.map(t => `<button type="button" class="invoice-output-style ${x.template===t.id?'is-selected':''}" onclick="changeInvoiceTemplate('${t.id}','${esc(x.id)}')">
+          ${PREMIUM_INVOICE_TEMPLATES.map(t => `<button type="button" class="invoice-output-style ${x.template===t.id?'is-selected':''}" onclick="changeInvoiceTemplate('${t.id}','${escJs(x.id)}')">
             <span>${t.icon}</span><strong>${esc(t.name)}</strong>
           </button>`).join('')}
         </div>
@@ -11944,8 +11949,8 @@ function invoiceDetail(x){
         <div class="invoice-result-action-card">
           <span class="invoice-kicker">Invoice total</span>
           <h2>${invoiceMoney(totals.total, x.currency)}</h2>
-          <button class="btn btn-accent" onclick="downloadInvoiceImage('${esc(x.id)}', 'png')">↓ Download PNG</button>
-          <button class="btn btn-accent" onclick="downloadInvoiceImage('${esc(x.id)}', 'jpg')">↓ Download JPG</button>
+          <button class="btn btn-accent" onclick="downloadInvoiceImage('${escJs(x.id)}', 'png')">↓ Download PNG</button>
+          <button class="btn btn-accent" onclick="downloadInvoiceImage('${escJs(x.id)}', 'jpg')">↓ Download JPG</button>
           <button class="btn btn-outline" onclick="window.print()">⎙ Print / Save PDF</button>
           <button class="btn btn-ghost" onclick="nav('create-invoice/${encodeURIComponent(x.id)}')">✎ Edit invoice</button>
           <button class="btn btn-ghost" onclick="nav('create-invoice')">＋ Create another</button>
@@ -11987,8 +11992,8 @@ function invoiceHistory(){
           <span>${esc(r.customerName || '')} · ${invoiceMoney(invoiceTotals(r).total, r.currency)} · ${invoiceTemplate(r.template).name}</span>
         </div>
         <div style="display:flex;gap:6px">
-          <button class="btn btn-soft btn-sm" onclick="downloadInvoiceImage('${esc(r.id)}', 'png')">PNG</button>
-          <button class="btn btn-soft btn-sm" onclick="downloadInvoiceImage('${esc(r.id)}', 'jpg')">JPG</button>
+          <button class="btn btn-soft btn-sm" onclick="downloadInvoiceImage('${escJs(r.id)}', 'png')">PNG</button>
+          <button class="btn btn-soft btn-sm" onclick="downloadInvoiceImage('${escJs(r.id)}', 'jpg')">JPG</button>
           <button class="btn btn-primary btn-sm" onclick="nav('invoice-${encodeURIComponent(r.id)}')">Open</button>
         </div>
       </div>`).join('') : '<div class="empty"><div class="ei">🧾</div><strong>No invoices yet.</strong><p>Generate your first professional invoice with our studio templates.</p></div>'}
@@ -12115,12 +12120,12 @@ function flightTicketPanel(f,showOwner){
  <div class="flight-overview"><div class="flight-overview-top">${(f.airlineLogo||(typeof airlineLogoUrl==='function'&&airlineLogoUrl(f.airline)))?`<div class="flight-plane-mark" style="background:#fff;padding:0;overflow:hidden;width:110px;height:42px;border-radius:12px"><img src="${esc(f.airlineLogo||airlineLogoUrl(f.airline))}" alt="${esc(f.airline||'')}" style="width:100%;height:100%;object-fit:contain;object-position:center;padding:4px 8px;transform:scale(1.4);display:block"></div>`:`<div class="flight-plane-mark">✦</div>`}<div><div class="flight-airline" style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0">${(typeof airlineBadgeHtml==='function')?airlineBadgeHtml(f.airline||'Nbatools Air',{size:20,nameSize:11}):esc(f.airline||'Nbatools Air')}</div><h2>${esc(f.passenger||'Passenger')}</h2>${flightStatusBadge(f.status)}</div></div><div class="flight-overview-grid"><div><small>Route</small><strong>${esc(vm.from.code)} → ${esc(vm.to.code)}</strong></div><div><small>Departure</small><strong>${esc(vm.ticketDate)}</strong></div><div><small>Time</small><strong>${esc(vm.ticketTime)}</strong></div><div><small>Seat</small><strong>${esc(f.seat||'—')}</strong></div><div><small>Terminal / gate</small><strong>${esc(f.terminal||'—')} / ${esc(f.gate||'—')}</strong></div><div><small>Current location</small><strong>${esc(f.currentLocation||latest?.location||f.origin||'—')}</strong></div></div></div>
  <div class="flight-ticket-stage"><div class="bp2-wrap">${tpBpHtml(f)}</div></div>
  ${showOwner?`<div class="tp-tk-cta"><button type="button" class="tk-bp" onclick="nav('boardingpass-${encodeURIComponent(f.trackingNumber)}')">View the boarding pass ticket</button><button type="button" class="tk-et" onclick="nav('eticket-${encodeURIComponent(f.trackingNumber)}')">View the e-ticket</button></div>`:''}
- <div class="flight-output-actions"><div class="action-group"><button class="btn btn-primary" onclick="copyText('${esc(f.trackingNumber)}')">Copy tracking</button><button class="btn btn-soft" onclick="shareRecord('${esc(f.trackingNumber)}')">Share link</button></div><div class="action-group"><button class="btn btn-outline" onclick="window.print()">Print ticket</button><button class="btn btn-accent" onclick="downloadFlightTicketImage('${esc(f.trackingNumber)}')">Download image</button></div></div>
+ <div class="flight-output-actions"><div class="action-group"><button class="btn btn-primary" onclick="copyText('${escJs(f.trackingNumber)}')">Copy tracking</button><button class="btn btn-soft" onclick="shareRecord('${escJs(f.trackingNumber)}')">Share link</button></div><div class="action-group"><button class="btn btn-outline" onclick="window.print()">Print ticket</button><button class="btn btn-accent" onclick="downloadFlightTicketImage('${escJs(f.trackingNumber)}')">Download image</button></div></div>
  ${routeMapCardHtml('flight-map-'+String(f.trackingNumber||'record').replace(/[^a-zA-Z0-9]/g,''),(f.routeStops&&f.routeStops.length?f.routeStops:buildFlightRouteStops(f.origin,f.destination)),f.currentLocationId||'',flightMapLocationOf(f),'Live flight route',`${esc(f.airline||'Airline')} · ${esc(f.flightNo||'Flight')}`)}
- ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Flight movement</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update the public tracking timeline without changing the ticket details.</p></div>${flightStatusBadge(f.status)}</div><div class="grid two" style="margin-top:18px"><div class="field"><label>PROGRESSION</label><select id="flight_progression">${FLIGHT_STATUS_FLOW.map(status=>`<option value="${esc(status)}"${status===f.status?' selected':''}>${esc(status)}</option>`).join('')}</select></div><div class="field"><label>CURRENT LOCATION</label><select id="flight_route_stop">${flightRouteOptionsHtml(f.routeStops||buildFlightRouteStops(f.origin,f.destination),f.currentLocationId||'')}</select></div></div><input id="flight_custom_location" style="margin-top:0" value="${esc(latest?.location||f.currentLocation||'')}" placeholder="Custom movement label (optional)"><div class="grid two" style="margin-top:15px"><div class="field"><label>LATITUDE <span class="muted">(-90 TO 90)</span></label><input id="flight_latitude" type="number" step="any" min="-90" max="90" value="${esc(flightMapLocationOf(f)?.latitude??'')}" placeholder="6.5244"></div><div class="field"><label>LONGITUDE <span class="muted">(-180 TO 180)</span></label><input id="flight_longitude" type="number" step="any" min="-180" max="180" value="${esc(flightMapLocationOf(f)?.longitude??'')}" placeholder="3.3792"></div></div><div class="owner-actions"><button class="btn btn-soft" onclick="useCurrentLocation('flight_latitude','flight_longitude')">◉ Use my location</button><button class="btn btn-accent" onclick="updateFlightMovement('${esc(f.trackingNumber)}')">Update movement →</button></div></div>`:''}
+ ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Flight movement</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update the public tracking timeline without changing the ticket details.</p></div>${flightStatusBadge(f.status)}</div><div class="grid two" style="margin-top:18px"><div class="field"><label>PROGRESSION</label><select id="flight_progression">${FLIGHT_STATUS_FLOW.map(status=>`<option value="${esc(status)}"${status===f.status?' selected':''}>${esc(status)}</option>`).join('')}</select></div><div class="field"><label>CURRENT LOCATION</label><select id="flight_route_stop">${flightRouteOptionsHtml(f.routeStops||buildFlightRouteStops(f.origin,f.destination),f.currentLocationId||'')}</select></div></div><input id="flight_custom_location" style="margin-top:0" value="${esc(latest?.location||f.currentLocation||'')}" placeholder="Custom movement label (optional)"><div class="grid two" style="margin-top:15px"><div class="field"><label>LATITUDE <span class="muted">(-90 TO 90)</span></label><input id="flight_latitude" type="number" step="any" min="-90" max="90" value="${esc(flightMapLocationOf(f)?.latitude??'')}" placeholder="6.5244"></div><div class="field"><label>LONGITUDE <span class="muted">(-180 TO 180)</span></label><input id="flight_longitude" type="number" step="any" min="-180" max="180" value="${esc(flightMapLocationOf(f)?.longitude??'')}" placeholder="3.3792"></div></div><div class="owner-actions"><button class="btn btn-soft" onclick="useCurrentLocation('flight_latitude','flight_longitude')">◉ Use my location</button><button class="btn btn-accent" onclick="updateFlightMovement('${escJs(f.trackingNumber)}')">Update movement →</button></div></div>`:''}
  ${owner?flightControlsHtml(f):''}
  ${flightTimelineMarkup(f)}
- ${owner?`<div class="card flight-share-card"><p>Share this read-only tracking link</p><div class="share-center-row"><button class="btn btn-soft" onclick="copyShareLink('${esc(f.trackingNumber)}')">Copy link</button><button class="share-icon-btn" title="Share on WhatsApp" onclick="shareWhatsApp('${esc(f.trackingNumber)}')">✆</button><button class="share-icon-btn" title="Share by email" onclick="shareEmail('${esc(f.trackingNumber)}')">✉</button><button class="share-icon-btn" title="Share by SMS" onclick="shareSMS('${esc(f.trackingNumber)}')">✎</button></div></div>`:''}
+ ${owner?`<div class="card flight-share-card"><p>Share this read-only tracking link</p><div class="share-center-row"><button class="btn btn-soft" onclick="copyShareLink('${escJs(f.trackingNumber)}')">Copy link</button><button class="share-icon-btn" title="Share on WhatsApp" onclick="shareWhatsApp('${escJs(f.trackingNumber)}')">✆</button><button class="share-icon-btn" title="Share by email" onclick="shareEmail('${escJs(f.trackingNumber)}')">✉</button><button class="share-icon-btn" title="Share by SMS" onclick="shareSMS('${escJs(f.trackingNumber)}')">✎</button></div></div>`:''}
  <div class="card pad"><div class="flight-fact-grid"><div class="flight-fact"><small>Airline</small><strong>${esc(f.airline||'—')}</strong></div><div class="flight-fact"><small>Passenger</small><strong>${esc(f.passenger||'—')}</strong></div><div class="flight-fact"><small>Class</small><strong>${esc(f.cabin||'Economy')}</strong></div><div class="flight-fact"><small>Boarding group</small><strong>${esc(f.boardingGroup||'—')}</strong></div><div class="flight-fact"><small>Sequence</small><strong>${esc(vm.sequence)}</strong></div><div class="flight-fact"><small>ET / ticket number</small><strong>${esc(vm.etNo)}</strong></div></div></div>
  ${flightBookingInfoHtml(f,owner)}
  </div>`;
@@ -12776,8 +12781,8 @@ function shipmentDetailPanel(s,showOwner){
   </div>
   ${s.description?`<p class="muted" style="font-size:13px;margin-top:16px;line-height:1.5">${esc(s.description)}</p>`:''}
  </div>
- <div class="flight-output-actions"><div class="action-group"><button class="btn btn-primary" onclick="copyText('${esc(s.trackingNumber)}')">Copy tracking</button><button class="btn btn-soft" onclick="shareRecord('${esc(s.trackingNumber)}')">Share link</button></div><div class="action-group"><button class="btn btn-outline" onclick="window.print()">Print</button></div></div>
- ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Shipment movement</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update the public tracking timeline without changing the package details.</p></div>${shipmentStatusBadge(s.status)}</div><div class="grid two" style="margin-top:18px"><div class="field"><label>PROGRESSION</label><select id="ship_progression">${SHIPMENT_STATUS_FLOW.map(status=>`<option value="${esc(status)}"${status===s.status?' selected':''}>${esc(status)}</option>`).join('')}</select></div><div class="field"><label>CURRENT LOCATION</label><input id="ship_location" value="${esc(s.currentLocation||latest?.location||s.origin||'')}" placeholder="Facility or city"></div></div><div class="grid two" style="margin-top:12px"><div class="field"><label>PAYMENT STATUS</label><select id="own_pay_status">${['Unpaid','Pending','Paid','Partially paid','Pay on delivery'].map(x=>`<option${x===(s.payment&&s.payment.status)?' selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>NOTICE SEVERITY</label><select id="own_nt_sev">${['info','warning','critical'].map(x=>`<option value="${x}"${x===((s.notice&&s.notice.severity)||'warning')?' selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></div></div><label class="pm-check"><input type="checkbox" id="own_nt_on"${s.notice&&s.notice.enabled?' checked':''}> Show operator notice on the public tracking page</label><div class="field"><input id="own_nt_title" maxlength="80" placeholder="Notice title" value="${esc((s.notice&&s.notice.title)||'')}"></div><div class="field"><textarea id="own_nt_msg" maxlength="400" placeholder="Notice message">${esc((s.notice&&s.notice.message)||'')}</textarea></div><div class="owner-actions"><button class="btn btn-accent" onclick="updateShipmentMovement('${esc(s.trackingNumber)}')">Update movement →</button></div></div>`:''}
+ <div class="flight-output-actions"><div class="action-group"><button class="btn btn-primary" onclick="copyText('${escJs(s.trackingNumber)}')">Copy tracking</button><button class="btn btn-soft" onclick="shareRecord('${escJs(s.trackingNumber)}')">Share link</button></div><div class="action-group"><button class="btn btn-outline" onclick="window.print()">Print</button></div></div>
+ ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Shipment movement</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update the public tracking timeline without changing the package details.</p></div>${shipmentStatusBadge(s.status)}</div><div class="grid two" style="margin-top:18px"><div class="field"><label>PROGRESSION</label><select id="ship_progression">${SHIPMENT_STATUS_FLOW.map(status=>`<option value="${esc(status)}"${status===s.status?' selected':''}>${esc(status)}</option>`).join('')}</select></div><div class="field"><label>CURRENT LOCATION</label><input id="ship_location" value="${esc(s.currentLocation||latest?.location||s.origin||'')}" placeholder="Facility or city"></div></div><div class="grid two" style="margin-top:12px"><div class="field"><label>PAYMENT STATUS</label><select id="own_pay_status">${['Unpaid','Pending','Paid','Partially paid','Pay on delivery'].map(x=>`<option${x===(s.payment&&s.payment.status)?' selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>NOTICE SEVERITY</label><select id="own_nt_sev">${['info','warning','critical'].map(x=>`<option value="${x}"${x===((s.notice&&s.notice.severity)||'warning')?' selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></div></div><label class="pm-check"><input type="checkbox" id="own_nt_on"${s.notice&&s.notice.enabled?' checked':''}> Show operator notice on the public tracking page</label><div class="field"><input id="own_nt_title" maxlength="80" placeholder="Notice title" value="${esc((s.notice&&s.notice.title)||'')}"></div><div class="field"><textarea id="own_nt_msg" maxlength="400" placeholder="Notice message">${esc((s.notice&&s.notice.message)||'')}</textarea></div><div class="owner-actions"><button class="btn btn-accent" onclick="updateShipmentMovement('${escJs(s.trackingNumber)}')">Update movement →</button></div></div>`:''}
  <div class="card pad shipment-receipt-launch" style="margin-top:0"><div class="section-row" style="margin:0"><div><h3>Delivery receipt</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Open the original Nbatools shipment receipt layout in a separate receipt page.</p></div><a class="btn btn-accent" href="#/shipment-receipt/${encodeURIComponent(s.trackingNumber)}">${icon('file-text')} Open Shipment Receipt</a></div></div>
  ${shipmentTimelineMarkup(s)}
  </div>`;
@@ -12828,7 +12833,7 @@ function tools(){
 }
 function sharing(){
  const records=[...state.shipments.map(x=>({...x,type:'Shipment',label:x.productName||'Shipment',icon:'▣'})),...state.flights.map(x=>({...x,type:'Flight',label:x.flightNo||'Flight ticket',icon:'✈'}))].sort((a,b)=>b.created-a.created);
- return `<div class="screen"><div class="container">${topbar('Sharing','create')}<div class="header"><div><div class="eyebrow">Share center</div><h1 class="page-title">Share a journey.</h1><p class="sub">Create a clear reference for any shipment or flight record and send it from one focused space.</p></div></div><div class="card pad"><div class="section-row" style="margin-top:0"><h3>Nbatools records</h3><span class="status">${records.length} available</span></div>${records.length?`<div class="grid">${records.map(x=>`<div class="share-row"><div class="record-icon">${x.icon}</div><div class="record-main"><strong>${esc(x.label)}</strong><span>${esc(x.trackingNumber)} · ${esc(x.origin||'')} → ${esc(x.destination||'')}</span></div><div class="share-actions"><button class="btn btn-soft" onclick="copyShareLink('${esc(x.trackingNumber)}')">Copy link</button><button class="btn btn-primary" onclick="shareRecord('${esc(x.trackingNumber)}')">Share</button></div></div>`).join('')}</div>`:`<div class="empty" style="padding-bottom:20px"><div class="ei">↗</div><strong>No records to share yet.</strong><p>Create a shipment or flight record first, then return here to share it.</p><button class="btn btn-accent" onclick="nav('create')">Create a record</button></div>`}</div><div class="card pad" style="margin-top:18px"><div class="section-row" style="margin-top:0"><h3>How sharing works</h3></div><p class="muted" style="font-size:13px;line-height:1.6;margin-bottom:0">Nbatools creates a direct tracking reference from each record. Copy the link for messaging or use Share when your device supports native sharing.</p></div>${navBar('tools')}</div></div>`;
+ return `<div class="screen"><div class="container">${topbar('Sharing','create')}<div class="header"><div><div class="eyebrow">Share center</div><h1 class="page-title">Share a journey.</h1><p class="sub">Create a clear reference for any shipment or flight record and send it from one focused space.</p></div></div><div class="card pad"><div class="section-row" style="margin-top:0"><h3>Nbatools records</h3><span class="status">${records.length} available</span></div>${records.length?`<div class="grid">${records.map(x=>`<div class="share-row"><div class="record-icon">${x.icon}</div><div class="record-main"><strong>${esc(x.label)}</strong><span>${esc(x.trackingNumber)} · ${esc(x.origin||'')} → ${esc(x.destination||'')}</span></div><div class="share-actions"><button class="btn btn-soft" onclick="copyShareLink('${escJs(x.trackingNumber)}')">Copy link</button><button class="btn btn-primary" onclick="shareRecord('${escJs(x.trackingNumber)}')">Share</button></div></div>`).join('')}</div>`:`<div class="empty" style="padding-bottom:20px"><div class="ei">↗</div><strong>No records to share yet.</strong><p>Create a shipment or flight record first, then return here to share it.</p><button class="btn btn-accent" onclick="nav('create')">Create a record</button></div>`}</div><div class="card pad" style="margin-top:18px"><div class="section-row" style="margin-top:0"><h3>How sharing works</h3></div><p class="muted" style="font-size:13px;line-height:1.6;margin-bottom:0">Nbatools creates a direct tracking reference from each record. Copy the link for messaging or use Share when your device supports native sharing.</p></div>${navBar('tools')}</div></div>`;
 }
 function routePlanner(){
  return `<div class="screen"><div class="container">${topbar('Route planner','tools')}<div class="header"><div><div class="eyebrow">Journey planning</div><h1 class="page-title">Plan your route.</h1><p class="sub">Keep your next stops and checkpoints in one simple planning space.</p></div></div><div class="card empty"><div class="ei">◉</div><strong>Route planning is ready for your next journey.</strong><p>Add a route planner workflow when you are ready to map stops and checkpoints.</p><button class="btn btn-accent" onclick="nav('create')">Back to create</button></div>${navBar('tools')}</div></div>`;
@@ -13264,11 +13269,12 @@ function ssnResult(record){
 
 /* ===== Hardcore admin console (admin@trackport.com only) ===== */
 const TP_ADMIN_EMAIL = 'admin@trackport.com';
-const TP_ADMIN_PIN = '2520';
 const TP_ADMIN_SESSION_KEY = 'tp_admin_unlocked_v1';
 function isHardcoreAdmin(){
-  const email = String(state.user?.email || '').trim().toLowerCase();
-  return email === TP_ADMIN_EMAIL;
+  /* Only the real signed-in Firebase account counts. A locally registered or edited account can never be admin. */
+  let email = '';
+  try{ email = String((typeof firebaseAuth!=='undefined' && firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.email) || '').trim().toLowerCase(); }catch(_e){}
+  return !!email && email === TP_ADMIN_EMAIL;
 }
 function isAdminUnlocked(){
   if(!isHardcoreAdmin()) return false;
@@ -13288,15 +13294,24 @@ function adminRequireOrGate(){
   }
   return true;
 }
-function adminUnlockFromForm(){
+let _tpAdminFails = 0, _tpAdminLockUntil = 0;
+async function adminUnlockFromForm(){
   if(!isHardcoreAdmin()) return toast('Admin access denied');
+  if(Date.now() < _tpAdminLockUntil) return toast('Too many attempts. Wait '+Math.ceil((_tpAdminLockUntil-Date.now())/1000)+' seconds.');
   const input = document.getElementById('admin_pin_input');
-  const pin = String(input && input.value || '').trim();
-  if(pin !== TP_ADMIN_PIN){
-    toast('Incorrect admin code');
+  const pass = String(input && input.value || '');
+  if(!pass) return toast('Enter the admin account password');
+  try{
+    const u = firebaseAuth.currentUser;
+    await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pass));
+  }catch(e){
+    _tpAdminFails++;
+    if(_tpAdminFails >= 5){ _tpAdminLockUntil = Date.now()+5*60*1000; _tpAdminFails = 0; }
+    toast((e && e.code==='auth/too-many-requests') ? 'Too many attempts. Try again later.' : 'Incorrect admin password');
     if(input){ input.value=''; input.focus(); }
     return;
   }
+  _tpAdminFails = 0;
   setAdminUnlocked(true);
   toast('Admin dashboard unlocked');
   nav('admin');
@@ -13414,10 +13429,10 @@ function adminGatePage(){
     return `<div class="screen"><div class="container">${topbar('Admin','settings')}<div class="card pad" style="margin-top:18px"><h2>Access denied</h2><p class="muted">This area is restricted.</p><button class="btn btn-soft" onclick="nav('settings')">Back to Settings</button></div>${navBar('tools')}</div></div>`;
   }
   return `<div class="screen"><div class="container">${topbar('Admin unlock','settings')}
-    <div class="header"><div><div class="eyebrow">Security</div><h1 class="page-title">Admin unlock.</h1><p class="sub">Enter the hardcore admin code to open the control console. This prompt only appears on the admin account.</p></div></div>
+    <div class="header"><div><div class="eyebrow">Security</div><h1 class="page-title">Admin unlock.</h1><p class="sub">Enter the admin account password to open the control console. This prompt only appears on the admin account.</p></div></div>
     <div class="card pad" style="max-width:420px">
-      <div class="field"><label>Admin code</label>
-        <input id="admin_pin_input" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" maxlength="8">
+      <div class="field"><label>Admin password</label>
+        <input id="admin_pin_input" type="password" autocomplete="current-password" placeholder="Admin account password" maxlength="128">
       </div>
       <button class="btn btn-accent full" onclick="adminUnlockFromForm()">Unlock dashboard</button>
       <button class="btn btn-soft full" style="margin-top:10px" onclick="nav('settings')">Cancel</button>
@@ -13446,7 +13461,7 @@ function adminDashboard(){
     const email = String(u.email||'').toLowerCase();
     const rec = adminRecordsForUser(email);
     const active = email === selected;
-    return `<div class="record" style="cursor:pointer;${active?'border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,94,20,.2)':''}" onclick="window._adminSelectedUser='${esc(email)}';window.tpAdminOpenUser&&tpAdminOpenUser('${esc(email)}')">
+    return `<div class="record" style="cursor:pointer;${active?'border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,94,20,.2)':''}" onclick="window._adminSelectedUser='${escJs(email)}';render()">
       <div class="record-icon">👤</div>
       <div class="record-main">
         <strong>${esc(u.name || email || 'User')}</strong>
@@ -13454,19 +13469,19 @@ function adminDashboard(){
         ${(u.phone||u.createdAt||u.lastLoginAt)?`<span style="display:block;margin-top:4px;font-size:11px;color:var(--muted)">${[u.phone?esc(u.phone):'',u.createdAt?'Joined '+_fmtD(u.createdAt):'',u.lastLoginAt?'Last login '+_fmtD(u.lastLoginAt):''].filter(Boolean).join(' · ')}</span>`:''}
         <span style="display:block;margin-top:4px;font-size:11px;color:var(--muted)">${rec.shipments.length} shipments · ${rec.flights.length} flights · ${rec.receipts.length} receipts</span>
       </div>
-      <button class="btn btn-soft" style="flex-shrink:0" onclick="event.stopPropagation();adminDeleteLocalUser('${esc(email)}')">Remove</button>
+      <button class="btn btn-soft" style="flex-shrink:0" onclick="event.stopPropagation();adminDeleteLocalUser('${escJs(email)}')">Remove</button>
     </div>`;
   }).join('') : `<div class="empty"><div class="ei">👤</div><p>${_cst.loading?'Loading users…':'No registered users found yet.'}</p></div>`;
 
   let detailHtml = `<div class="card pad"><p class="muted" style="margin:0">Select a user to inspect and manage their records.</p></div>`;
   if(detail && selected){
-    const shipRows = detail.shipments.map(s=>`<div class="record"><div class="record-icon">📦</div><div class="record-main"><strong>${esc(s.trackingNumber||'')}</strong><span>${esc(s.productName||s.status||'Shipment')}</span></div><button class="btn btn-outline" onclick="adminDeleteShipment('${esc(s.trackingNumber||'')}')">Delete</button></div>`).join('') || '<p class="muted">No shipments</p>';
-    const flightRows = detail.flights.map(f=>`<div class="record"><div class="record-icon">✈</div><div class="record-main"><strong>${esc(f.trackingNumber||'')}</strong><span>${esc(f.status||'Flight')}</span></div><button class="btn btn-outline" onclick="adminDeleteFlight('${esc(f.trackingNumber||'')}')">Delete</button></div>`).join('') || '<p class="muted">No flights</p>';
-    const receiptRows = detail.receipts.map(r=>`<div class="record"><div class="record-icon">$</div><div class="record-main"><strong>${esc(r.id||'')}</strong><span>${esc(r.customerName||'Receipt')}</span></div><button class="btn btn-outline" onclick="adminDeleteReceipt('${esc(r.id||'')}')">Delete</button></div>`).join('') || '<p class="muted">No receipts</p>';
+    const shipRows = detail.shipments.map(s=>`<div class="record"><div class="record-icon">📦</div><div class="record-main"><strong>${esc(s.trackingNumber||'')}</strong><span>${esc(s.productName||s.status||'Shipment')}</span></div><button class="btn btn-outline" onclick="adminDeleteShipment('${escJs(s.trackingNumber||'')}')">Delete</button></div>`).join('') || '<p class="muted">No shipments</p>';
+    const flightRows = detail.flights.map(f=>`<div class="record"><div class="record-icon">✈</div><div class="record-main"><strong>${esc(f.trackingNumber||'')}</strong><span>${esc(f.status||'Flight')}</span></div><button class="btn btn-outline" onclick="adminDeleteFlight('${escJs(f.trackingNumber||'')}')">Delete</button></div>`).join('') || '<p class="muted">No flights</p>';
+    const receiptRows = detail.receipts.map(r=>`<div class="record"><div class="record-icon">$</div><div class="record-main"><strong>${esc(r.id||'')}</strong><span>${esc(r.customerName||'Receipt')}</span></div><button class="btn btn-outline" onclick="adminDeleteReceipt('${escJs(r.id||'')}')">Delete</button></div>`).join('') || '<p class="muted">No receipts</p>';
     detailHtml = `
       <div class="card pad">
         <div class="section-row" style="margin-top:0"><h3>${esc(selected)}</h3>
-          <button class="btn btn-outline" onclick="adminClearUserRecords('${esc(selected)}')">Clear all their records</button>
+          <button class="btn btn-outline" onclick="adminClearUserRecords('${escJs(selected)}')">Clear all their records</button>
         </div>
         <div class="section-row"><h3 style="font-size:16px">Shipments</h3></div>
         <div class="grid" style="gap:10px">${shipRows}</div>
@@ -13522,7 +13537,7 @@ function adminDashboard(){
         </div>
         <div class="grid" style="gap:10px">${userRows}</div>
       </div>
-      <div>${window.tpAdminPanelHtml?tpAdminPanelHtml(selected,detailHtml):detailHtml}</div>
+      <div>${detailHtml}</div>
     </div>
   ${navBar('tools')}</div></div>`;
 }
@@ -20623,8 +20638,8 @@ function pageShipmentReceipt(tn){
    <p class="dr-chrome-sub">Receipt <span class="mono">${esc(receiptNo)}</span> · tracking <span class="mono">${esc(s.trackingNumber)}</span></p>
    <div class="dr-chrome-actions">
     <button type="button" class="dr-cta primary" onclick="window.print()">${typeof icon==='function'?icon('printer'):''} Print / Save PDF</button>
-    <button type="button" class="dr-cta" onclick="downloadShipmentReceiptImage('${esc(s.trackingNumber)}')">${typeof icon==='function'?icon('download'):''} Download image</button>
-    <button type="button" class="dr-cta" onclick="nav('shipment-'+encodeURIComponent('${esc(s.trackingNumber)}'))">${typeof icon==='function'?icon('eye'):''} Back to shipment</button>
+    <button type="button" class="dr-cta" onclick="downloadShipmentReceiptImage('${escJs(s.trackingNumber)}')">${typeof icon==='function'?icon('download'):''} Download image</button>
+    <button type="button" class="dr-cta" onclick="nav('shipment-'+encodeURIComponent('${escJs(s.trackingNumber)}'))">${typeof icon==='function'?icon('eye'):''} Back to shipment</button>
    </div>
   </div>
   <div id="dr-stage">${docHtml}</div>
@@ -35497,249 +35512,44 @@ html body :is(.invoice-result-action-card,.receipt-result-action-card) h2{font-s
   schedule();
 })();
 </script>
-<script id="tp-wm-extend">
+<style id="tp-invoice-wm-css">
+.tp-inv-wm{position:absolute;inset:0;z-index:50;pointer-events:none;background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+<script id="tp-invoice-wm-js">
+/* Watermark on invoices for users without enough credits. An invoice already paid for stays clean. */
 (function(){
-if(window.__tpWmExt)return;window.__tpWmExt=1;
-var SEL='.invoice-preview-stage,.flight-ticket-stage,.tp-et-stage';
-function needs(){try{return typeof window.tpNeedsWatermark==='function'&&window.tpNeedsWatermark()}catch(e){return false}}
-function paint(){var on=false;try{on=!!(state&&state.user)&&needs()}catch(e){}
- document.querySelectorAll(SEL).forEach(function(el){el.classList.toggle('tp-wm2-host',on)})}
-var t=null;new MutationObserver(function(){if(t)return;t=setTimeout(function(){t=null;paint()},150)}).observe(document.documentElement,{subtree:true,childList:true});
-setInterval(paint,1000);paint();
-/* every image/PDF made from the screen (invoices, flight tickets, shipment receipts, ID cards...) is stamped when the account has no credit */
-function wrap(){var o=window.ensureHtml2Canvas;if(typeof o!=='function'||o.__tpWm)return;
- var f=function(){return o.apply(this,arguments).then(function(h){if(typeof h!=='function'||h.__tpWm)return h;
-  var w=function(){return h.apply(this,arguments).then(function(cv){try{if(needs()&&window.tpStampWatermark)window.tpStampWatermark(cv)}catch(e){}return cv})};w.__tpWm=true;return w})};
- f.__tpWm=true;window.ensureHtml2Canvas=f}
-wrap();setInterval(wrap,1500);
-})();
-</script>
-<style id="tp-manual-css">.tpap-list li.custom{border-top:1px dashed var(--line);margin-top:4px}.tpap-list li.custom:hover{background:var(--surface2)}</style>
-<script id="tp-manual-entry">
-(function(){
-if(window.__tpManual)return;window.__tpManual=1;
-var CK='tp_custom_airports_v1';
-var NG_AIRLINES=['Air Peace','Arik Air','Ibom Air','Overland Airways','United Nigeria Airlines','ValueJet','Max Air','Aero Contractors','Dana Air','Green Africa Airways','XEJet','Rano Air','NG Eagle','Enugu Air'];
-try{FLIGHT_AIRLINE_GROUPS.push({region:'Nigeria (local)',airlines:NG_AIRLINES})}catch(e){}
-function saveCustom(){try{localStorage.setItem(CK,JSON.stringify(TP_AIRPORTS.filter(function(a){return a.custom})))}catch(e){}}
-try{JSON.parse(localStorage.getItem(CK)||'[]').forEach(function(a){if(!TP_AIRPORTS.some(function(x){return x.code===a.code}))TP_AIRPORTS.push(a)})}catch(e){}
-function cap(s){return s.replace(/\s+/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase()})}
-function used(c){return TP_AIRPORTS.some(function(a){return a.code===c})}
-function codeFor(city){var L=city.toUpperCase().replace(/[^A-Z]/g,'');if(L.length<3)L=(L+'XXX').slice(0,3);
- var c=L.slice(0,3);if(!used(c))return c;
- for(var i=2;i<L.length;i++){c=L[0]+L[1]+L[i];if(!used(c))return c}
- for(var j=1;j<L.length;j++)for(var k=j+1;k<L.length;k++){c=L[0]+L[j]+L[k];if(!used(c))return c}
- for(var n=0;n<500;n++){c=String.fromCharCode(65+Math.random()*26|0,65+Math.random()*26|0,65+Math.random()*26|0);if(!used(c))return c}return 'ZZZ'}
-/* any typed city / state / airport becomes a usable airport */
-window.tpCustomAirport=function(text){text=String(text||'').trim();if(!text)return null;
- var f=tpFindAirport(text);if(f)return f;
- var m=text.match(/^([A-Za-z]{3})\s*[·\-—,]\s*(.+)$/),city=cap(m?m[2]:text),code=m?m[1].toUpperCase():'';
- var ex=TP_AIRPORTS.find(function(a){return a.custom&&a.city.toLowerCase()===city.toLowerCase()});if(ex)return ex;
- var a={code:(code&&!used(code))?code:codeFor(city),city:city,name:city+' Airport',country:'',region:'',lat:NaN,lon:NaN,tz:NaN,custom:true};
- TP_AIRPORTS.push(a);saveCustom();return a};
-async function geo(a){if(isFinite(a.lat)&&isFinite(a.lon))return;
- try{var ac=new AbortController(),t=setTimeout(function(){ac.abort()},3500);
-  var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&q='+encodeURIComponent(a.city),{signal:ac.signal,headers:{'Accept':'application/json'}});clearTimeout(t);
-  var j=await r.json();if(j&&j[0]){a.lat=+j[0].lat;a.lon=+j[0].lon;a.country=(j[0].address&&j[0].address.country)||a.country}}catch(e){}}
-function fixGeo(o,d){[[o,d],[d,o]].forEach(function(p){var a=p[0],b=p[1];if(!isFinite(a.lat)||!isFinite(a.lon)){if(isFinite(b.lat)){a.lat=b.lat+1.6;a.lon=b.lon+1.6}else{a.lat=a===o?6.58:9.07;a.lon=a===o?3.32:7.27}}
- if(!isFinite(a.tz))a.tz=Math.round(a.lon/15)});saveCustom()}
-
-/* ----- dropdown: always allow "use what I typed" ----- */
-var _render=window.tpapRender;
-window.tpapRender=function(input){_render(input);var ul=tpapList(input),q=input.value.trim();if(!ul||!q)return;
- var none=ul.querySelector('li.none');if(none)none.remove();
- ul.insertAdjacentHTML('beforeend','<li class="custom" role="presentation"><b>＋</b><span><strong>Use “'+esc(q)+'”</strong><small>Not on the list? Any city, state or airport is accepted</small></span></li>')};
-document.addEventListener('keydown',function(e){var t=e.target;if(!t||!t.matches||!t.matches('[data-tpap]'))return;
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){t.dataset.nav='1';return}
- if(e.key!=='Enter'&&e.key!=='Tab')return;
- var q=t.value.trim().toLowerCase(),top=q&&tpAirportSearch(q)[0];
- var pre=top&&(top.city.toLowerCase().indexOf(q)===0||top.code.toLowerCase()===q);
- if(q&&!t.dataset.nav&&!pre){if(e.key==='Enter')e.preventDefault();e.stopPropagation();tpapClose(t)}},true);
-document.addEventListener('input',function(e){if(e.target&&e.target.dataset)delete e.target.dataset.nav},true);
-
-/* ----- flight search: accept any typed origin / destination ----- */
-window.fbSearchFlights=async function(){
- var oi=document.getElementById('fb_origin'),di=document.getElementById('fb_dest'),date=(document.getElementById('fb_date')||{}).value||'';
- if(!oi||!oi.value.trim()){oi&&oi.focus();return toast('Enter the departure city or airport')}
- if(!di||!di.value.trim()){di&&di.focus();return toast('Enter the destination city or airport')}
- var o=tpCustomAirport(oi.value),d=tpCustomAirport(di.value);
- if(o.code===d.code||o.city.toLowerCase()===d.city.toLowerCase())return toast('Origin and destination must be different');
- if(!date)return toast('Choose a departure date');if(date<fbToday())return toast('Departure date cannot be in the past');
- if(o.custom||d.custom){toast('Locating your route…');await Promise.all([geo(o),geo(d)]);fixGeo(o,d);saveCustom()}
- oi.value=tpAirportLabel(o);di.value=tpAirportLabel(d);tpapSync(oi);tpapSync(di);
- var cabin=fbCabinSelected();
- window.fbState.search={origin:tpAirportLabel(o),dest:tpAirportLabel(d),oa:o,da:d,date:date,cabin:cabin,pax:Object.assign({},window.fbState.pax)};
- window.fbState.results=fbBuildFlights(o,d,date,cabin);window.fbState.selectedFlight=null;
- fbRenderResults();fbGoStep(2)};
-
-/* ----- local Nigerian airlines for domestic / custom routes ----- */
-var _pick=window.fbPickAirlines;
-window.fbPickAirlines=function(o,d,km){var r=_pick(o,d,km);var ng=function(a){return a.country==='Nigeria'||(a.custom&&!a.country)};
- if(ng(o)&&ng(d))r=NG_AIRLINES.concat(r.filter(function(x){return NG_AIRLINES.indexOf(x)<0}));
- else if(o.custom||d.custom)r=r.concat(NG_AIRLINES.filter(function(x){return r.indexOf(x)<0}));return r};
-
-/* ----- enter ANY airline manually ----- */
-var _rr=window.fbRenderResults;
-window.fbRenderResults=function(){_rr();var list=document.getElementById('fb-results-list');if(!list||document.getElementById('fb-manual-air'))return;
- list.insertAdjacentHTML('afterend','<div class="card pad" id="fb-manual-air" style="margin-top:14px"><h3 style="margin:0 0 4px">Airline not listed? Enter your own</h3><p class="muted" style="margin:0 0 12px;font-size:13px">Type any airline — local, state or international. Nothing needs to match a list.</p>'
- +'<div class="grid two"><div class="field"><label>AIRLINE NAME</label><input id="fb_man_air" placeholder="e.g. Ibom Air, Overland, Air Peace"></div><div class="field"><label>FLIGHT NUMBER (optional)</label><input id="fb_man_no" placeholder="e.g. QI 301"></div>'
- +'<div class="field"><label>DEPARTURE TIME</label><input id="fb_man_dep" type="time" value="08:00"></div><div class="field"><label>ARRIVAL TIME (optional)</label><input id="fb_man_arr" type="time"></div>'
- +'<div class="field"><label>FARE PER ADULT (optional)</label><input id="fb_man_price" type="number" min="0" placeholder="e.g. 120"></div></div>'
- +'<button type="button" class="btn btn-accent" style="margin-top:10px" onclick="fbUseManualAirline()">Use this airline →</button></div>')};
-window.fbUseManualAirline=function(){var g=function(i){return((document.getElementById(i)||{}).value||'').trim()};
- var s=window.fbState.search;if(!s)return toast('Search a route first');var name=g('fb_man_air');if(!name)return toast('Enter the airline name');
- var o=s.oa,d=s.da,km=tpKm(o,d),b=resolveAirlineBrand(name),dep=g('fb_man_dep')||'08:00',arr=g('fb_man_arr');
- var dm=(+dep.slice(0,2))*60+(+dep.slice(3)),tzd=Math.round((d.tz-o.tz)*60),speed=km<1200?600:km<3500?720:830,block;
- if(arr){block=((((+arr.slice(0,2))*60+(+arr.slice(3)))-dm-tzd)%1440+1440)%1440;if(block<20)block+=1440}else block=Math.round(km/speed*60+40);
- var abs=dm+block+tzd,off=Math.floor(abs/1440),am=((abs%1440)+1440)%1440,at=arr||(String(Math.floor(am/60)).padStart(2,'0')+':'+String(am%60).padStart(2,'0'));
- var f={id:'fb-man-'+Date.now(),airline:name,airlineMark:b.mark,airlineLogo:b.logo||'',flightNo:g('fb_man_no')||(b.mark+' '+(100+fbHash(name+o.code+d.code)%8800)),
-  origin:tpAirportLabel(o),originCode:o.code,originCity:o.city,destination:tpAirportLabel(d),destinationCode:d.code,destinationCity:d.city,
-  date:s.date,depTime:dep,arrTime:at,arrDayOffset:arr?(abs>=1440?off:0):off,duration:fbFmtDur(block),stops:'Nonstop',cabin:s.cabin,
-  price:Number(g('fb_man_price'))||Math.max(45,Math.round(38+km*.072)),terminal:'1',gate:'A1',best:false};
- window.fbState.results.unshift(f);window.fbState.selectedFlight=f;fbRenderResults();toast(name+' selected');fbGoStep(3)};
-
-/* ----- shipments: enter ANY carrier / courier manually ----- */
-var _sr=window.sbRenderRates;
-window.sbRenderRates=function(){_sr();var list=document.getElementById('sb-rates-list');if(!list||document.getElementById('sb-manual-car'))return;
- list.insertAdjacentHTML('afterend','<div class="card pad" id="sb-manual-car" style="margin-top:14px"><h3 style="margin:0 0 4px">Carrier not listed? Enter your own</h3><p class="muted" style="margin:0 0 12px;font-size:13px">Use any local courier, park, airline cargo or dispatch rider.</p>'
- +'<div class="grid two"><div class="field"><label>CARRIER / COURIER NAME</label><input id="sb_man_car" placeholder="e.g. GIG Logistics, Kwik, Air Peace Cargo"></div><div class="field"><label>SERVICE (optional)</label><input id="sb_man_method" placeholder="e.g. Standard, Express"></div>'
- +'<div class="field"><label>DELIVERY DAYS</label><input id="sb_man_days" type="number" min="1" value="3"></div><div class="field"><label>PRICE (optional)</label><input id="sb_man_price" type="number" min="0" placeholder="0"></div></div>'
- +'<button type="button" class="btn btn-accent" style="margin-top:10px" onclick="sbUseManualCarrier()">Use this carrier →</button></div>')};
-window.sbUseManualCarrier=function(){var g=function(i){return((document.getElementById(i)||{}).value||'').trim()};
- var name=g('sb_man_car');if(!name)return toast('Enter the carrier name');var days=Math.max(1,+g('sb_man_days')||3),eta=new Date();eta.setDate(eta.getDate()+days);
- var br=(typeof resolveCarrierBrand==='function')?resolveCarrierBrand(name):{mark:'',logo:''},p=window.sbState.package||{};
- var r={id:'sb-rate-custom-'+Date.now(),carrier:name,mark:br.mark||'',logo:br.logo||'',method:g('sb_man_method')||'Standard',days:days,speed:'std',price:Math.max(0,+g('sb_man_price')||0),currency:p.currency||'USD',
-  etaLabel:eta.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),best:false};
- window.sbState.rates.unshift(r);window.sbState.selectedService=r;sbRenderRates();toast(name+' selected');sbGoStep(4)};
-})();
-</script>
-<script id="tp-admin-userpanel">
-(function(){
-if(window.__tpUP)return;window.__tpUP=1;
-var DB=function(){try{return firebaseDb||null}catch(e){return null}};
-var CATS=['shipments','flights','receipts','invoices','ids','builds'];
-var EXTRA=['payments','orders','requests','contacts'];
-var NAMES={shipments:'Shipments',flights:'Flight tickets',receipts:'Receipts',invoices:'Invoices',ids:'ID cards',builds:'Web builds',payments:'Payments',orders:'Store orders',requests:'Requests',contacts:'Contacts'};
-var ICON={shipments:'📦',flights:'✈',receipts:'🧾',invoices:'📄',ids:'🪪',builds:'🌐',payments:'💳',orders:'🛒',requests:'📨',contacts:'☎'};
-var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
-var idOf=function(x){return String((x&&(x.id||x.trackingNumber||x._docId))||'')};
-var ttl=function(x){var s=x.title||x.name||x.productName||x.customerName||x.client||x.clientName||x.passenger||x.passengerName||x.planName||x.contactName||x.appName||x.number||x.trackingNumber||x.id||'';if(!s&&x.items&&x.items.map)s=x.items.map(function(i){return i.name}).join(', ');if(!s&&x.text)s=String(x.text).slice(0,60);return String(s||'Item')};
-var fd=function(v){var n=typeof v==='number'?v:Date.parse(v);return n&&!isNaN(n)?new Date(n).toLocaleString():''};
-var dt=function(x){return x.updatedAt||x.createdAt||x.created||x.createdMs||x.date||x.issueDate||''};
-function shrink(a){var j=JSON.stringify(a);if(j.length<=900000)return j;a=JSON.parse(j,function(k,v){return typeof v==='string'&&v.length>30000?'':v});j=JSON.stringify(a);while(j.length>900000&&a.length>1){a=a.slice(0,-1);j=JSON.stringify(a)}return j}
-function FV(){return firebase.firestore.FieldValue}
-function me(){try{var u=firebaseAuth&&firebaseAuth.currentUser;return(u&&state.user)?{uid:u.uid,email:(u.email||'').toLowerCase(),name:state.user.name||''}:null}catch(e){return null}}
-function mine(c,u){if(c==='builds'){try{return Object.values(JSON.parse(LS('tpWebBuilds:'+u.uid)||'{}'))}catch(e){return[]}}return Array.isArray(state[c])?state[c]:[]}
-function day(ms){return new Date(ms).toISOString().slice(0,10)}
-
-/* ===== USER SIDE: push every record + activity history to the cloud so admin can see it ===== */
-var q=[],busy=0,lastRaw='',lastP='';
-async function pushEvents(u,d,ev){var g={};ev.forEach(function(e){(g[day(e.t)]=g[day(e.t)]||[]).push(e)});
- for(var k in g){try{await d.collection('trackportActivity').doc(u.uid+'_'+k).set({uid:u.uid,email:u.email,day:k,events:FV().arrayUnion.apply(FV(),g[k])},{merge:true})}catch(e){console.warn('[activity]',e)}}}
-async function sync(){var u=me(),d=DB();if(!u||!d||busy)return;busy=1;
- try{var pk='tp_up_prev:'+u.uid,prev=null;try{prev=JSON.parse(LS(pk)||'null')}catch(e){}
-  var nowMap=Object.assign({},prev||{}),ev=q.splice(0);
-  if(!sessionStorage.getItem('tp_up_login')){sessionStorage.setItem('tp_up_login','1');ev.push({t:Date.now(),k:'login',label:'Signed in'})}
-  for(var i=0;i<CATS.length;i++){var c=CATS[i],arr=mine(c,u),map={};
-   arr.forEach(function(x){var id=idOf(x);if(id)map[id]=ttl(x)+'|'+(x.status||'')+'|'+(x.updatedAt||'')});
-   var old=prev&&prev[c];if(old&&JSON.stringify(old)===JSON.stringify(map))continue;
-   try{await d.collection('trackportUserData').doc(u.uid+'__'+c).set({uid:u.uid,email:u.email,name:u.name,cat:c,count:arr.length,value:shrink(arr),updatedMs:Date.now()});
-    if(old){Object.keys(map).forEach(function(id){var lb=map[id].split('|')[0];if(!(id in old))ev.push({t:Date.now(),k:'created',cat:c,id:id,label:lb});else if(old[id]!==map[id])ev.push({t:Date.now(),k:'updated',cat:c,id:id,label:lb})});
-     Object.keys(old).forEach(function(id){if(!(id in map))ev.push({t:Date.now(),k:'deleted',cat:c,id:id,label:old[id].split('|')[0]})})}
-    nowMap[c]=map}catch(e){console.warn('[sync]',c,e)}}
-  LS(pk,JSON.stringify(nowMap));
-  if(ev.length)await pushEvents(u,d,ev);
- }catch(e){console.warn('[sync]',e)}busy=0}
-async function applyOps(){var u=me(),d=DB();if(!u||!d)return;
- try{var r=d.collection('trackportAdminOps').doc(u.uid),s=await r.get(),o=s.exists&&s.data().ops;if(!o||!o.length)return;var ch=0;
-  o.forEach(function(p){
-   if(p.cat==='builds'){try{var k='tpWebBuilds:'+u.uid,m=JSON.parse(LS(k)||'{}');if(p.a==='clear')m={};else if(p.a==='delete')delete m[p.id];else if(m[p.id])Object.assign(m[p.id],p.patch);LS(k,JSON.stringify(m));ch=1}catch(e){}return}
-   var a=state[p.cat];if(!Array.isArray(a))return;
-   if(p.a==='clear'){state[p.cat]=[];ch=1}
-   else if(p.a==='delete'){var n=a.length;state[p.cat]=a.filter(function(x){return idOf(x)!==p.id});if(n!==state[p.cat].length)ch=1}
-   else{var x=a.find(function(x){return idOf(x)===p.id});if(x){Object.assign(x,p.patch);ch=1}}});
-  await r.set({ops:[],appliedMs:Date.now(),uid:u.uid},{merge:true});
-  if(ch){save();try{render()}catch(e){}}
- }catch(e){}}
-window.addEventListener('hashchange',function(){try{var p=(location.hash||'').replace(/^#\/?/,'').split('?')[0];if(!state.user||!p||p===lastP)return;lastP=p;q.push({t:Date.now(),k:'visit',label:p.slice(0,80)})}catch(e){}});
-setInterval(function(){try{var u=me();if(!u)return;var r=(LS(KEY)||'')+'|'+(LS('tpWebBuilds:'+u.uid)||'');if(r!==lastRaw||q.length){lastRaw=r;sync()}}catch(e){}},6000);
-setInterval(applyOps,60000);setTimeout(applyOps,8000);
-
-/* ===== ADMIN SIDE ===== */
-var A=window._tpUPs={open:'',uid:'',tab:'activity',q:'',data:{},user:null,loading:0,errs:[],view:-1,cur:[],wallet:null};
-async function load(){var d=DB(),uid=A.uid;if(!d||!uid)return;A.loading=1;A.errs=[];A.data={};A.view=-1;render();
- var E=function(n,e){A.errs.push(n+': '+((e&&e.code)||(e&&e.message)||e))};
- var by=async function(col){try{var s=await d.collection(col).where('uid','==',uid).limit(500).get(),a=[];s.forEach(function(x){var o=x.data();o._docId=x.id;a.push(o)});return a}catch(e){E(col,e);return[]}};
- var r=await Promise.all([by('trackportUserData'),by('trackportActivity'),by('payments'),by('storeOrders'),by('trackportRequests'),by('trackportContacts')]);
- r[0].forEach(function(x){try{A.data[x.cat]=JSON.parse(x.value)}catch(e){}});
- var fb=null;
- for(var i=0;i<3;i++){var c=['shipments','flights','receipts'][i];if(A.data[c])continue;
-  if(fb===null){try{var s=await d.collection('nbatoolsState').doc('trackport-user-'+uid).get();fb=s.exists?JSON.parse(s.data().value)||{}:{}}catch(e){fb={};E('nbatoolsState',e)}}
-  if(fb[c])A.data[c]=fb[c]}
- var ev=[];r[1].forEach(function(x){(x.events||[]).forEach(function(e){ev.push(e)})});ev.sort(function(a,b){return b.t-a.t});
- A.data.activity=ev;A.data.payments=r[2];A.data.orders=r[3];A.data.requests=r[4];A.data.contacts=r[5];
- try{var w=await d.collection('wallets').doc(uid).get();A.wallet=w.exists?w.data():null}catch(e){A.wallet=null}
- A.loading=0;render()}
-window.tpAdminOpenUser=function(email){var cu=(window._tpCloudUsers||[]).find(function(u){return String(u.email||'').toLowerCase()===email});
- A.open=email;A.user=cu||null;A.uid=cu&&cu.uid||'';A.tab='activity';A.q='';A.data={};A.errs=[];A.wallet=null;if(A.uid)load();else render()};
-function audit(t){try{DB().collection('trackportActivity').doc(A.uid+'_'+day(Date.now())).set({uid:A.uid,email:A.open,day:day(Date.now()),events:FV().arrayUnion({t:Date.now(),k:'admin',label:t})},{merge:true})}catch(e){}}
-async function writeCat(c,arr){await DB().collection('trackportUserData').doc(A.uid+'__'+c).set({uid:A.uid,email:A.open,cat:c,count:arr.length,value:shrink(arr),updatedMs:Date.now(),by:'admin'},{merge:true});A.data[c]=arr}
-async function queue(op){await DB().collection('trackportAdminOps').doc(A.uid).set({uid:A.uid,email:A.open,ops:FV().arrayUnion(Object.assign({at:Date.now()},op))},{merge:true})}
-var T=window.tpUP={
- close:function(){A.open='';window._adminSelectedUser='';render()},
- tab:function(t){A.tab=t;A.view=-1;A.q='';render()},
- search:function(v){A.q=String(v||'').toLowerCase();A.view=-1;render()},
- view:function(i){A.view=A.view===i?-1:i;render()},
- refresh:function(){load()},
- dl:function(){var b=new Blob([JSON.stringify({user:A.user,uid:A.uid,wallet:A.wallet,data:A.data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='user-'+(A.open||'data')+'.json';a.click()},
- del:async function(i){var c=A.tab,x=A.cur[i];if(!x||!confirm('Delete this item permanently?\n'+ttl(x)))return;
-  try{if(CATS.indexOf(c)>-1){var id=idOf(x);await writeCat(c,(A.data[c]||[]).filter(function(y){return idOf(y)!==id}));await queue({a:'delete',cat:c,id:id});
-    if(c==='shipments'||c==='flights'){try{var k=id.replace(/[^a-zA-Z0-9_-]/g,'_');await DB().collection('nbatoolsState').doc('trackport-record-'+k).delete();await DB().collection('trackportPublic').doc(k.slice(0,140)).delete()}catch(e){}}}
-   else if(c==='requests'||c==='contacts'){await DB().collection(c==='requests'?'trackportRequests':'trackportContacts').doc(x._docId).delete();A.data[c]=A.data[c].filter(function(y){return y._docId!==x._docId})}
-   audit('Admin deleted '+NAMES[c]+': '+ttl(x));A.view=-1;toast('Deleted');render()}catch(e){toast('Failed: '+((e&&e.code)||(e&&e.message)||e))}},
- save:async function(i){var c=A.tab,x=A.cur[i],box=document.getElementById('tpup-ed');if(!x||!box)return;var p={};
-  box.querySelectorAll('input[data-k]').forEach(function(el){var k=el.dataset.k,o=x[k],v=el.value;if(String(o==null?'':o)===v)return;p[k]=el.dataset.t==='number'?Number(v):el.dataset.t==='boolean'?v==='true':v});
-  if(!Object.keys(p).length)return toast('No changes');var id=idOf(x);
-  try{var arr=(A.data[c]||[]).map(function(y){return idOf(y)===id?Object.assign({},y,p):y});await writeCat(c,arr);await queue({a:'update',cat:c,id:id,patch:p});audit('Admin edited '+NAMES[c]+': '+ttl(x));toast('Saved');render()}catch(e){toast('Failed: '+((e&&e.code)||(e&&e.message)||e))}},
- clearAll:async function(){if(!confirm('Delete EVERYTHING this user created (shipments, flights, receipts, invoices, ID cards, web builds)?'))return;
-  try{for(var i=0;i<CATS.length;i++){await writeCat(CATS[i],[]);await queue({a:'clear',cat:CATS[i]})}audit('Admin cleared all records');toast('All records cleared');render()}catch(e){toast('Failed: '+((e&&e.code)||(e&&e.message)||e))}}
-};
-function detail(c,x,i){var kv=[],im=[],ed=CATS.indexOf(c)>-1;
- Object.keys(x).forEach(function(k){var v=x[k];if(k==='_docId')return;
-  if(typeof v==='string'&&/^(data:image|https?:\/\/\S+\.(png|jpe?g|webp|gif|svg))/i.test(v)){im.push('<img src="'+esc(v)+'" style="max-width:150px;max-height:110px;border-radius:8px;margin:4px;border:1px solid var(--line)">');return}
-  if(v!==null&&typeof v==='object')return;
-  if(typeof v==='string'&&v.length>400)v=v.slice(0,80)+'…['+v.length+' chars]';
-  kv.push('<label style="display:block;font-size:11px;color:var(--muted)">'+esc(k)+'<input data-k="'+esc(k)+'" data-t="'+typeof v+'" value="'+esc(v)+'" '+(ed&&!/chars\]$/.test(String(v))?'':'readonly')+' style="width:100%;margin-top:2px"></label>')});
- var raw=JSON.stringify(x,function(k,v){return typeof v==='string'&&v.length>300?v.slice(0,80)+'…['+v.length+' chars]':v},2);
- return '<div id="tpup-ed" style="padding:10px 4px 2px"><div>'+im.join('')+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px">'+kv.join('')+'</div>'
- +(ed?'<button class="btn btn-accent" style="margin-top:10px" onclick="tpUP.save('+i+')">Save changes</button>':'')
- +'<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px">Full record (JSON)</summary><pre style="max-height:240px;overflow:auto;font-size:11px;white-space:pre-wrap">'+esc(raw)+'</pre></details></div>'}
-function activityHtml(){var ev=(A.data.activity||[]).slice(0,400),u=A.user||{},out=[],lastD='';
- var IC={visit:'👣',login:'🔑',created:'➕',updated:'✏️',deleted:'🗑',admin:'🛡'};
- var txt=function(e){return e.k==='visit'?'Opened '+e.label:e.k==='login'?'Signed in':e.k==='admin'?e.label:(e.k==='created'?'Created ':e.k==='updated'?'Updated ':'Deleted ')+(NAMES[e.cat]||e.cat)+' · '+e.label};
- ev.forEach(function(e){var dd=new Date(e.t).toLocaleDateString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric'});
-  if(dd!==lastD){lastD=dd;out.push('<div style="font-weight:700;margin:14px 0 6px;font-size:13px">'+esc(dd)+'</div>')}
-  out.push('<div class="record" style="padding:8px 10px"><div class="record-icon">'+(IC[e.k]||'•')+'</div><div class="record-main"><strong style="font-size:13px">'+esc(txt(e))+'</strong><span>'+new Date(e.t).toLocaleTimeString()+'</span></div></div>')});
- var head='<div class="record" style="padding:8px 10px"><div class="record-icon">🆕</div><div class="record-main"><strong style="font-size:13px">Account created</strong><span>'+esc(fd(u.createdAt)||'unknown')+'</span></div></div>'+(u.lastLoginAt?'<div class="record" style="padding:8px 10px;margin-top:8px"><div class="record-icon">🔑</div><div class="record-main"><strong style="font-size:13px">Last login</strong><span>'+esc(fd(u.lastLoginAt))+'</span></div></div>':'');
- return head+(out.join('')||'<p class="muted" style="margin-top:14px">No day-to-day activity logged yet. Activity is recorded from now on, whenever the user opens the app with this updated version.</p>')}
-function listHtml(c){var all=A.data[c]||[],t=A.q;
- A.cur=all.filter(function(x){return!t||(ttl(x)+' '+idOf(x)+' '+(x.status||'')+' '+(x.type||'')).toLowerCase().indexOf(t)>-1}).sort(function(a,b){return(Date.parse(dt(b))||dt(b)||0)-(Date.parse(dt(a))||dt(a)||0)});
- var manage=CATS.indexOf(c)>-1||c==='requests'||c==='contacts';
- var rows=A.cur.map(function(x,i){var sub=[x.status||x.type||x.state||'',fd(dt(x))].filter(Boolean).join(' · ');
-  return '<div class="card pad" style="padding:10px"><div class="record" style="border:0;padding:0"><div class="record-icon">'+ICON[c]+'</div><div class="record-main"><strong>'+esc(ttl(x))+'</strong><span>'+esc(sub||idOf(x))+'</span></div>'
-  +'<button class="btn btn-soft" onclick="tpUP.view('+i+')">'+(A.view===i?'Close':'View')+'</button>'+(manage?'<button class="btn btn-outline" onclick="tpUP.del('+i+')">Delete</button>':'')+'</div>'+(A.view===i?detail(c,x,i):'')+'</div>'}).join('');
- return '<div class="searchbox" style="margin:10px 0"><input placeholder="Search '+NAMES[c]+'" value="'+esc(A.q)+'" onchange="tpUP.search(this.value)"></div><div class="grid" style="gap:8px">'+(rows||'<p class="muted">Nothing here yet.</p>')+'</div>'}
-window.tpAdminPanelHtml=function(email,fallback){
- if(!A.open||A.open!==email)return fallback;
- var u=A.user||{},w=A.wallet,tabs=['activity'].concat(CATS,EXTRA);
- var tb=tabs.map(function(t){var n=t==='activity'?(A.data.activity||[]).length:(A.data[t]||[]).length;
-  return '<button class="btn '+(A.tab===t?'btn-accent':'btn-soft')+'" style="padding:8px 12px;font-size:12.5px;flex-shrink:0" onclick="tpUP.tab(\''+t+'\')">'+(t==='activity'?'🕒 Activity & history':ICON[t]+' '+NAMES[t])+' ('+n+')</button>'}).join('');
- var body=!A.uid?'<p class="muted">This user has no cloud account ID, so only records on this device can be shown.</p>'+fallback:A.loading?'<p class="muted">Loading everything this user created…</p>':(A.tab==='activity'?activityHtml():listHtml(A.tab));
- var err=A.errs.length?'<div class="card pad" style="margin:10px 0;border-color:#ff6b6b"><p style="margin:0;font-size:12.5px;color:#ff6b6b">'+esc(A.errs.join(' · '))+'</p><p class="muted" style="margin:6px 0 0;font-size:12px">Permission errors mean the Firestore rules still need the admin read/write rules from FIRESTORE_RULES.txt (included in the zip).</p></div>':'';
- return '<div style="position:fixed;inset:0;z-index:10060;overflow:auto;background:var(--bg,#f3f5f1);color:var(--ink,#101311);padding:calc(14px + env(safe-area-inset-top)) 14px 40px"><div style="max-width:980px;margin:0 auto">'
- +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between"><button class="btn btn-soft" onclick="tpUP.close()">← Back to users</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-soft" onclick="tpUP.refresh()">Refresh</button><button class="btn btn-soft" onclick="tpUP.dl()">Download JSON</button>'+(A.uid?'<button class="btn btn-outline" onclick="tpUP.clearAll()">Delete all content</button>':'')+'</div></div>'
- +'<div class="card pad" style="margin-top:12px"><div style="display:flex;gap:12px;align-items:center"><div class="record-icon" style="font-size:26px">👤</div><div><h2 style="margin:0">'+esc(u.name||email)+'</h2><div class="muted" style="font-size:13px">'+esc(email)+(u.phone?' · '+esc(u.phone):'')+'</div><div class="muted" style="font-size:12px;margin-top:4px">'+[u.createdAt?'Joined '+fd(u.createdAt):'',u.lastLoginAt?'Last login '+fd(u.lastLoginAt):'',w&&(w.credits!=null||w.balance!=null)?'Wallet: '+(w.credits!=null?w.credits:w.balance):'',A.uid?'UID '+A.uid:''].filter(Boolean).map(esc).join(' · ')+'</div></div></div></div>'
- +err+'<div style="display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px">'+tb+'</div><div class="card pad">'+body+'</div></div></div>'};
+  var tile='';
+  function image(){
+    if(tile) return tile;
+    var c=document.createElement('canvas'); c.width=640; c.height=360;
+    var g=c.getContext('2d');
+    g.translate(320,180); g.rotate(-26*Math.PI/180);
+    g.font='900 54px Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillStyle='rgba(200,30,70,.26)'; g.fillText('NBATOOLS',0,0);
+    tile=c.toDataURL('image/png'); return tile;
+  }
+  function locked(paper){
+    try{
+      var id=String(paper.id||'').replace(/^invoice-paper-/,'');
+      var rec=(state.invoices||[]).find(function(x){return x.id===id;});
+      if(rec&&rec.creditPaid) return false;
+      return !(typeof window.tpCreditsCanAfford==='function'&&window.tpCreditsCanAfford('invoice'));
+    }catch(e){ return true; }
+  }
+  function mark(paper){
+    var layer=paper.querySelector(':scope > .tp-inv-wm');
+    if(!locked(paper)){ if(layer) layer.remove(); return; }
+    if(layer) return;
+    layer=document.createElement('div'); layer.className='tp-inv-wm'; layer.setAttribute('aria-hidden','true');
+    layer.style.backgroundImage='url('+image()+')';
+    paper.appendChild(layer);
+  }
+  function markAll(){ document.querySelectorAll('.inv-paper').forEach(mark); }
+  window.tpInvoiceMark=mark;
+  new MutationObserver(markAll).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('beforeprint',markAll);
+  setInterval(markAll,900); /* picks up balance changes */
+  markAll();
 })();
 </script>
 </body>
