@@ -6825,7 +6825,7 @@ html.tpw-on body{overscroll-behavior-y:none}
    - Header bell (signed-in users) with unread badge, opens a notifications panel.
    - Admin messages are broadcast through Firestore: trackportSettings/notifications { items:[...] }.
    - System notifications are stored on the device per user (window.tpNotify(title, body) adds one).
-   - Admin account sees a "Send to all users" form inside the panel.
+   - Admin sends notifications from the Admin dashboard (Notify tab for everyone, Users > a user for one person); the panel only lists them.
    - Appearance (Light / Dark) lives inside the navigation menu. */
 (function(){
   if(window.__tpNotif) return; window.__tpNotif = true;
@@ -6878,7 +6878,18 @@ html.tpw-on body{overscroll-behavior-y:none}
   };
 
   function badgeText(n){ return n > 9 ? '9+' : String(n); }
+  /* Admin dashboard: list of general notifications sent to everyone, with delete */
+  window.tpNotifSentHtml = function(){
+    if(!cloudItems.length) return '<p class="muted" style="margin:0;font-size:13px">Nothing sent yet.</p>';
+    return cloudItems.slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); }).map(function(n){
+      return '<div class="tp-n-item tp-adm-sent-row"><span class="tp-n-ico">' + BELL + '</span><div class="tp-n-main"><b>' + catChip(n) + h(n.title || 'Notification') + '</b>' +
+        (n.body ? '<p>' + h(n.body) + '</p>' : '') + '<small>' + (n.urgent ? 'Important · ' : '') + h(ago(n.ts)) + '</small></div>' +
+        '<button type="button" class="tp-n-del" aria-label="Delete notification" onclick="tpNotifDelete(\'' + h(n.id) + '\')">×</button></div>';
+    }).join('');
+  };
+  function updateSent(){ var el = document.getElementById('tp-adm-sent'); if(el) el.innerHTML = window.tpNotifSentHtml(); }
   function refreshBadge(){
+    updateSent();
     var n = unreadCount();
     document.querySelectorAll('.tp-bell-n').forEach(function(b){ b.textContent = badgeText(n); b.hidden = n === 0; });
     document.querySelectorAll('.tp-bell').forEach(function(b){ b.setAttribute('aria-label', n ? 'Notifications, ' + n + ' unread' : 'Notifications'); });
@@ -7121,7 +7132,7 @@ html.tpw-on body{overscroll-behavior-y:none}
     }
     box.innerHTML = items.map(function(n){
       var unread = r.indexOf(n.id) < 0;
-      var del = (admin && cloudIds[n.id]) ? '<button type="button" class="tp-n-del" aria-label="Delete notification" onclick="tpNotifDelete(\'' + h(n.id) + '\')">×</button>' : '';
+      var del = '';
       return '<div class="tp-n-item' + (unread ? ' unread' : '') + '"><span class="tp-n-ico">' + (n.type === 'system' ? ICON_INFO : BELL) + '</span>' +
         '<div class="tp-n-main"><b>' + catChip(n) + h(n.title || 'Notification') + '</b>' + (n.body ? '<p>' + h(n.body) + '</p>' : '') +
         '<small>' + srcLabel(n) + ' · ' + h(ago(n.ts)) + '</small></div>' + del + '</div>';
@@ -7153,14 +7164,6 @@ html.tpw-on body{overscroll-behavior-y:none}
     el.innerHTML = '<div class="tp-notif-panel" role="dialog" aria-modal="true" aria-label="Notifications">' +
       '<div class="tp-notif-head"><h2>Notifications</h2><div class="tp-notif-actions"><button type="button" class="tp-n-link" onclick="tpNotifMarkAll()">Mark all read</button>' +
       '<button type="button" class="tp-n-x" aria-label="Close notifications" onclick="tpNotifClose()">×</button></div></div>' +
-      (admin ? '<form class="tp-notif-compose" onsubmit="event.preventDefault();tpNotifSend(this)"><b class="tp-compose-title">Send to all users</b>' +
-        '<select name="target" aria-label="Who to send to"><option value="all">All users</option><option value="one">One user (by email)</option></select>' +
-        '<input name="email" type="email" placeholder="User email" autocomplete="off" hidden>' +
-        '<select name="cat" aria-label="Message type"><option value="">General message</option><option value="warning">Warning</option><option value="upgrade">System upgrade</option><option value="action">Action required</option><option value="account">Account update</option></select>' +
-        '<input name="title" maxlength="80" placeholder="Title" required autocomplete="off">' +
-        '<textarea name="body" maxlength="400" rows="3" placeholder="Message" required></textarea>' +
-        '<label class="tp-compose-imp"><input type="checkbox" name="urgent"> <span>Important: float at the top of the app until the user taps it</span></label>' +
-        '<button type="submit" class="btn btn-primary full">Send notification</button></form>' : '') +
       '<div class="tp-push-row"></div><div class="tp-notif-list" role="list"></div></div>';
     document.body.appendChild(el);
     el.addEventListener('click', function(e){ if(e.target === el) closePanel(); });
@@ -7188,7 +7191,7 @@ html.tpw-on body{overscroll-behavior-y:none}
     try{
       if(one){
         var to = String(form.elements.email.value || '').trim().toLowerCase();
-        var toUid = await findUid(to);
+        var toUid = (form.elements.uid && form.elements.uid.value) ? String(form.elements.uid.value) : await findUid(to);
         if(!toUid){ say('No user found with that email'); }
         else if(await window.tpNotifyUser(toUid, title, body, { urgent: urgent, type: 'admin', kind: 'direct', cat: cat })){ form.reset(); syncTarget(form); say('Notification sent to ' + to); }
         else say('Could not send. Check that your Firestore rules allow admin writes to userNotifications.');
@@ -13894,7 +13897,7 @@ function adminDashboard(){
   const _tab = window._tpAdmTab || 'overview';
   const _pane = (id, html) => `<section class="tp-adm-pane${_tab===id?' on':''}" data-pane="${id}" role="tabpanel">${html}</section>`;
   const _tabs = [
-    ['overview','Overview','▦'],['users','Users','👤'],['payments','Payments','₦'],
+    ['overview','Overview','▦'],['users','Users','👤'],['notify','Notify','🔔'],['payments','Payments','₦'],
     ['store','Store','🛍'],['requests','Requests','✉'],['messages','Messages','💬'],['settings','Settings','⚙']
   ];
   const _tabBar = _tabs.map(t=>`<button type="button" role="tab" class="tp-adm-tab${_tab===t[0]?' on':''}" data-tab="${t[0]}" aria-selected="${_tab===t[0]}" onclick="tpAdmTab('${t[0]}')"><span class="ti">${t[2]}</span>${t[1]}${t[0]==='users'&&Array.isArray(window._tpCloudUsers)?` <em>${window._tpCloudUsers.length}</em>`:''}</button>`).join('');
@@ -13908,6 +13911,7 @@ function adminDashboard(){
       </div>
       <div class="tp-adm-gogrid">
         ${_go('users','Users','Accounts & records','👤')}
+        ${_go('notify','Notifications','Send to all users','🔔')}
         ${_go('payments','Payments','Top-ups & approvals','₦')}
         ${_go('store','Store','Products & orders','🛍')}
         ${_go('requests','Requests','User requests','✉')}
@@ -13920,7 +13924,29 @@ function adminDashboard(){
     </div>
     <nav class="tp-adm-tabs" role="tablist" aria-label="Admin sections">${_tabBar}</nav>
     ${_pane('overview', _overview)}
-    ${_pane('users', ``)}
+    ${_pane('users', `<div class="grid two tp-adm-users" style="align-items:start">
+      <div class="card pad">
+        <div class="section-row" style="margin-top:0"><h3>Registered users${Array.isArray(window._tpCloudUsers)?' ('+window._tpCloudUsers.length+')':''}</h3><button class="btn btn-soft" onclick="tpAdminUsersEnsure(true)">Refresh</button></div>
+        ${_cloudStatus?`<p class="muted" style="margin:0 0 10px;font-size:12px;${_cst.error?'color:#ff6b6b':''}">${esc(_cloudStatus)}</p>`:''}
+        <div class="searchbox" style="margin-bottom:12px">
+          <input id="admin_user_search" placeholder="Filter by name or email" value="${esc(window._adminUserFilter||'')}" oninput="window._adminUserFilter=this.value;render();setTimeout(function(){var i=document.getElementById('admin_user_search');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}},0)">
+        </div>
+        <div class="grid" style="gap:10px">${userRows}</div>
+      </div>
+      <div>${detailHtml}</div>
+    </div>
+`)}
+    ${_pane('notify', `<div class="card pad"><div class="section-row" style="margin-top:0"><h3>Send to all users</h3></div>
+      <p class="muted tp-adm-note">A general notification that every user will see. To message one person, open <b>Users</b> and tap that user.</p>
+      <form class="tp-notif-compose tp-adm-compose" onsubmit="event.preventDefault();tpNotifSend(this)">
+        <input type="hidden" name="target" value="all">
+        <select name="cat" aria-label="Message type"><option value="">General message</option><option value="warning">Warning</option><option value="upgrade">System upgrade</option><option value="action">Action required</option><option value="account">Account update</option></select>
+        <input name="title" maxlength="80" placeholder="Title" required autocomplete="off">
+        <textarea name="body" maxlength="400" rows="3" placeholder="Message" required></textarea>
+        <label class="tp-compose-imp"><input type="checkbox" name="urgent"> <span>Important: float at the top of the app until the user taps it</span></label>
+        <button type="submit" class="btn btn-primary full">Send notification</button>
+      </form></div>
+      <div class="card pad"><div class="section-row" style="margin-top:0"><h3>Sent to all users</h3></div><div id="tp-adm-sent">${typeof tpNotifSentHtml==='function'?tpNotifSentHtml():''}</div></div>`)}
     ${_pane('payments', typeof tpAdminTopupsHtml==='function'?tpAdminTopupsHtml():'')}
     ${_pane('store', typeof tpAdminStoreCard==='function'?tpAdminStoreCard():'')}
     ${_pane('requests', typeof tpAdminRequestsHtml==='function'?tpAdminRequestsHtml():'')}
@@ -36990,8 +37016,15 @@ html[data-theme] body.tp-menu-open :is(.topbar,.topbar.tp-ref-header,.tp-ref-hea
     if(P.err) return '<div class="card pad"><h3>'+esc(email)+'</h3><p class="muted">'+esc(P.err)+'</p></div>';
     if(P.loading||!P.d) return '<div class="card pad"><p class="muted" style="margin:0">Loading '+esc(email)+'…</p></div>';
     var d = P.d, u = P.user||{}, w = d.wallet||{}, h = '';
-    h += '<div class="card pad"><div class="section-row" style="margin-top:0"><h3>'+esc(u.name||email)+'</h3><div style="display:flex;gap:6px">'+btn('Message user',"tpNotifCompose('"+escJs(email)+"')",'btn-soft')+btn('Refresh','tpAP.refresh()','btn-soft')+'</div></div>'
+    h += '<div class="card pad"><div class="section-row" style="margin-top:0"><h3>'+esc(u.name||email)+'</h3><div style="display:flex;gap:6px">'+btn('Refresh','tpAP.refresh()','btn-soft')+'</div></div>'
       + '<p class="muted" style="margin:0;font-size:13px;line-height:1.6">'+esc(email)+(u.phone?' · '+esc(u.phone):'')+'<br>Joined '+esc(when(u.createdAt)||'unknown')+' · Last login '+esc(when(u.lastLoginAt)||'unknown')+'<br>User ID: '+esc(P.uid)+'<br>Data last synced from their device: '+esc(d.synced?when(d.synced):'not yet. It appears after the user opens the updated app')+'</p>';
+    h += '<details class="tp-adm-acc" style="margin-top:12px"><summary><span>Send a notification to this user</span><i></i></summary><div class="tp-adm-acc-body"><form class="tp-notif-compose tp-adm-compose" onsubmit="event.preventDefault();tpNotifSend(this)">'
+      + '<input type="hidden" name="target" value="one"><input type="hidden" name="email" value="'+esc(email)+'"><input type="hidden" name="uid" value="'+esc(P.uid||'')+'">'
+      + '<select name="cat" aria-label="Message type"><option value="">General message</option><option value="warning">Warning</option><option value="upgrade">System upgrade</option><option value="action">Action required</option><option value="account">Account update</option></select>'
+      + '<input name="title" maxlength="80" placeholder="Title" required autocomplete="off">'
+      + '<textarea name="body" maxlength="400" rows="3" placeholder="Message" required></textarea>'
+      + '<label class="tp-compose-imp"><input type="checkbox" name="urgent"> <span>Important: float at the top of their app until they tap it</span></label>'
+      + '<button type="submit" class="btn btn-primary full">Send to this user</button></form></div></details>';
     h += '<div class="stats" style="margin-top:14px"><div class="stat"><small>Credit balance</small><strong>'+(Number(w.balance)||0)+'</strong></div><div class="stat"><small>Spent</small><strong>'+(Number(w.spent)||0)+'</strong></div><div class="stat"><small>Refunded</small><strong>'+(Number(w.refunded)||0)+'</strong></div></div>'
       + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+btn('Add credits','tpAP.credits(1)','btn-soft')+btn('Remove credits','tpAP.credits(-1)')+'</div>';
     CATS.forEach(function(c){
@@ -37144,23 +37177,23 @@ html body .tp-drawer .tp-theme-menu button[aria-selected="true"]::after{content:
 html body .tp-drawer .tp-theme-menu button+button{border-top:1px solid rgba(255,255,255,.08)}
 
 /* --- ID creation cards: dark charcoal like the other cards, no yellow --- */
-html[data-theme] body #app a.id-card-cta.id-card-cta,
-html[data-theme] body #app button.id-card-cta.id-card-cta{
+html[data-theme] body #app a.id-card-cta:not(#tpx),
+html[data-theme] body #app button.id-card-cta:not(#tpx){
   background:var(--lg-glass)!important;background-image:none!important;
   color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important;
   border:1px solid var(--lg-border)!important;
   box-shadow:var(--lg-shadow),inset 0 1px 0 var(--lg-inset)!important;
   -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
 }
-html[data-theme] body #app a.id-card-cta.id-card-cta:hover{
+html[data-theme] body #app a.id-card-cta:not(#tpx):hover{
   background:var(--lg-glass)!important;background-image:none!important;
   border-color:rgba(245,201,58,.30)!important;
   box-shadow:0 22px 48px -20px rgba(0,0,0,.9),0 0 26px -12px rgba(245,201,58,.28),inset 0 1px 0 var(--lg-inset)!important;
 }
-html[data-theme] body #app a.id-card-cta .cta-icon{background:var(--surface2)!important;color:var(--accent,#f5c93a)!important}
-html[data-theme] body #app a.id-card-cta .cta-title{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
-html[data-theme] body #app a.id-card-cta .cta-kicker{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
-html[data-theme] body #app a.id-card-cta .cta-arrow{color:var(--accent,#f5c93a)!important;-webkit-text-fill-color:var(--accent,#f5c93a)!important}
+html[data-theme] body #app a.id-card-cta:not(#tpx) .cta-icon{background:var(--surface2)!important;color:var(--accent,#f5c93a)!important}
+html[data-theme] body #app a.id-card-cta:not(#tpx) .cta-title{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+html[data-theme] body #app a.id-card-cta:not(#tpx) .cta-kicker{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important}
+html[data-theme] body #app a.id-card-cta:not(#tpx) .cta-arrow{color:var(--accent,#f5c93a)!important;-webkit-text-fill-color:var(--accent,#f5c93a)!important}
 
 /* --- Page transition: the incoming page is opaque, the old page never shows through it --- */
 html[data-theme]:not(.tpw-on) body #app.tp-slide-route{background:var(--bg)!important;background-color:var(--bg)!important}
@@ -37232,6 +37265,12 @@ html body .tp-drawer .tp-theme-menu button+button{border-top:1px solid rgba(127,
 .lx-card.lx-flip-in{animation:lxFlipIn .38s ease-out both!important;filter:none!important}
 @keyframes lxFlipOut{from{transform:rotateY(0)}to{transform:rotateY(90deg)}}
 @keyframes lxFlipIn{from{transform:rotateY(-90deg)}to{transform:rotateY(0)}}
+</style>
+<style id="tp-admin-notify-layout">
+#tp-adm .tp-adm-compose{margin:0!important;padding:0!important;border:0!important;background:none!important}
+#tp-adm .tp-adm-acc-body .tp-adm-compose{margin-top:4px!important}
+#tp-adm .tp-adm-sent-row{margin:0 0 8px}
+#tp-adm .tp-adm-sent-row .tp-n-del{position:static}
 </style>
 </body>
 </html>
