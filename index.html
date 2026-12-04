@@ -1,6 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="tp-ref-capture">
+/* Referral link capture: https://your-site/?ref=CODE is remembered (14 days) until the new account is created and verified by the server. */
+(function(){
+  var RX=/^[A-Z0-9]{6,12}$/;
+  try{
+    var s=location.search||'', h=location.hash||'';
+    var m=/[?&]ref=([^&#]+)/i.exec(s)||/[?&]ref=([^&#]+)/i.exec(h);
+    if(m){
+      var code=String(decodeURIComponent(m[1])).trim().toUpperCase();
+      if(RX.test(code)){
+        var rec=JSON.stringify({code:code,ts:Date.now()});
+        try{localStorage.setItem('tp_ref',rec);}catch(e){}
+        try{sessionStorage.setItem('tp_ref',rec);}catch(e){}
+      }
+      var ns=s.replace(/([?&])ref=[^&]*&?/i,'$1').replace(/[?&]$/,'');
+      var nh=h.replace(/([?&])ref=[^&#]*/i,'');
+      try{history.replaceState(null,'',location.pathname+ns+nh);}catch(e){}
+    }
+  }catch(e){}
+  window.tpRefPending=function(){
+    try{
+      var r=JSON.parse(localStorage.getItem('tp_ref')||sessionStorage.getItem('tp_ref')||'null');
+      if(r&&RX.test(r.code)&&Date.now()-Number(r.ts)<14*864e5) return r.code;
+    }catch(e){}
+    return '';
+  };
+  window.tpRefClear=function(){ try{localStorage.removeItem('tp_ref');}catch(e){} try{sessionStorage.removeItem('tp_ref');}catch(e){} };
+})();
+</script>
 <script>
 /* iOS/Safari audio unlock: iPhones only allow sound that is started from a tap. We "prime" one shared <audio> element,
    one AudioContext and the speech engine on the first tap, then re-use them for every later spoken reply. */
@@ -8238,6 +8267,7 @@ return `${topbar(reg?'Create account':'Log in', backTarget)}
   <div class="lx-eyebrow"><span></span>${reg?'New account':'Secure access'}</div>
   <h2 class="lx-title">${reg?'Create your account':'Welcome back'}</h2>
   <p class="lx-sub">${reg?'Set up your premium logistics workspace in under a minute.':'Enter your details to continue to your workspace.'}</p>
+  ${reg&&window.tpRefPending&&window.tpRefPending()?`<p class="lx-ref-note">\uD83C\uDF81 You were invited by a friend. Create your account and sign in to receive your ${(window.tpCredits&&window.tpCredits.freeGift)||50} free welcome credits.</p>`:''}
   <form class="lx-form" onsubmit="event.preventDefault();${reg?'registerUser()':'loginUser()'}">
     ${reg?`<div class="lx-field"><label for="fullName">Full name</label><div class="lx-in">${ic.user}<input id="fullName" required placeholder="Your full name" autocomplete="name"></div></div>`:''}
     <div class="lx-field"><label for="email">Email address</label><div class="lx-in">${ic.mail}<input id="email" type="email" required placeholder="you@example.com" autocomplete="email"></div></div>
@@ -15599,7 +15629,7 @@ async function boot(){
  }
  if(!state.user){ /* every cold start while signed out begins at the welcome page */
   var _h=String(location.hash||'').replace(/^#\/?/,'');
-  if(!/^(track|pickup|shipment-receipt)\//.test(_h)) location.hash='#/welcome';
+  if(!/^(track|pickup|shipment-receipt)\//.test(_h)) location.hash=(window.tpRefPending&&window.tpRefPending())?'#/register':'#/welcome';
  } else if(!location.hash) location.hash='home';
  setTimeout(()=>{ const l=document.getElementById('loader'); if(l){ l.classList.add('out'); setTimeout(()=>l.remove(),950); } try{ document.querySelector('meta[name=theme-color]')?.setAttribute('content', state.theme==='dark' ? '#080b0a' : '#f3f5f1'); }catch(_){} render(); }, (window.__nbsSplashMs||3900)+600);
 }
@@ -26297,6 +26327,17 @@ body{-webkit-overflow-scrolling:touch}
 .tp-adm-bal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp-adm-bal b{flex:none}
 </style>
+<style id="tp-referral-css">
+.lx-ref-note{margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,196,0,.35);background:rgba(255,196,0,.08);font-size:13.5px;line-height:1.5}
+.tp-ref-card .tp-cr-sub{margin-top:0}
+.tp-ref-limit{color:#ffb020}
+.tp-ref-link{margin:12px 0 4px;padding:12px 14px;border-radius:14px;border:1px dashed var(--axe-accent,#fc0);font-size:13px;word-break:break-all;line-height:1.45}
+.tp-ref-btns{display:grid;gap:0}
+.tp-ref-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tp-ref-stats>div{border:1px solid var(--axe-line,#333);border-radius:14px;padding:12px 10px;text-align:center}
+.tp-ref-stats b{display:block;font-size:22px;line-height:1.2}
+.tp-ref-stats span{font-size:12px;opacity:.7}
+</style>
 <script id="tp-credits">
 /* ===== Nbatools credits (no server) =====
    Credits live in Firestore (wallets/{uid}). Customers pick a plan on the Subscription page, pay by bank transfer on the
@@ -26317,6 +26358,8 @@ body{-webkit-overflow-scrolling:touch}
   ];
   var FREE_GIFT = 50;                          // free credits: once per account, for new and existing accounts
   /* Credits are handled by a small Cloudflare Worker: free gift (one per IP / device / account), charging and refunds. */
+  var REF_API = 'https://trackport-gift.nbatoolz.workers.dev';     // referrals live inside the gift Worker (gift-worker-with-referrals.js). Leave '' to hide referrals.
+  var REF_BONUS = 10;                          // credits the referrer earns per successful invite (the server decides the real amount)
   var GIFT_API = 'https://trackport-gift.nbatoolz.workers.dev';                           // <-- paste your Worker address here, e.g. 'https://trackport-gift.yourname.workers.dev'
   var LABELS = { shipment:'New shipment', flight:'Flight ticket', idCreation:'ID creation', receipt:'Receipt', idStudio:'ID Studio creation', imageEdit:'AI image edit' };
 
@@ -26344,12 +26387,13 @@ body{-webkit-overflow-scrolling:touch}
   function paint(){
     document.querySelectorAll('.tp-credit-chip .tp-cc-text').forEach(function(n){ n.textContent=label(); });
     var d=document.getElementById('tp-sub-dyn'); if(d) d.innerHTML=subDyn();
+    var rc=document.getElementById('tp-ref-card'); if(rc) rc.innerHTML=refCardHtml();
   }
   window.tpCreditChip=function(){ if(!ENABLED) return ''; return '<button type="button" class="tp-credit-chip'+(!isAdmin()&&C.loaded&&C.balance<COSTS.shipment?' is-low':'')+'" onclick="tpCreditsOpen()" aria-label="Credits and subscription"><i class="tp-cc-gem" aria-hidden="true"></i><span class="tp-cc-text">'+label()+'</span></button>'; };
 
   /* ---------- live wallet + payment requests ---------- */
   function stop(){ if(unsubW){ try{unsubW();}catch(e){} unsubW=null; } if(unsubP){ try{unsubP();}catch(e){} unsubP=null; } watchUid=null; }
-  function reset(){ stop(); giftFailedFor=''; C.freeGiftClaimed=false; C.loaded=false; C.error=false; C.balance=0; C.requests=[]; firstP=true; prevStatus={}; paint(); }
+  function reset(){ stop(); C.ref=null; refEarnedSeen=null; refCapSeen=null; giftFailedFor=''; C.freeGiftClaimed=false; C.loaded=false; C.error=false; C.balance=0; C.requests=[]; firstP=true; prevStatus={}; paint(); }
   var giftBusy=false, giftFailedFor='';
   function giftToast(){ try{ toast('\uD83C\uDF81 Welcome gift: '+FREE_GIFT+' free credits added to your account'); }catch(e){} }
   /* ---------- free gift (decided by the Worker) ---------- */
@@ -26364,6 +26408,7 @@ body{-webkit-overflow-scrolling:touch}
       return v;
     }catch(e){ return null; }
   }
+  function refBlockedToast(){ try{ toast('This invite link cannot be used on this account, so no welcome bonus was added.'); }catch(e){} }
   function deniedToast(){ try{ toast('The free credits were already used on this phone or network. Buy credits to continue.'); }catch(e){} }
   /* One call to the Worker with the user's login token. Throws if the Worker cannot be reached. */
   async function workerPost(path, body){
@@ -26383,13 +26428,67 @@ body{-webkit-overflow-scrolling:touch}
   async function askGift(u){
     if(!GIFT_API) return null;
     try{
-      var j=await workerPost('/gift',{ deviceId:devId() });
+      var rc=(window.tpRefPending&&window.tpRefPending())||'';
+      var j=await workerPost('/gift',{ deviceId:devId(), refCode:rc||undefined });
       if(!j.status){ giftFailedFor=u.uid; return null; }
       giftDone[u.uid]=true;
-      if(j.status==='given') giftToast(); else if(j.status==='denied') deniedToast();
+      if(rc){ try{ window.tpRefClear(); }catch(e){} }   /* the server has now decided what the invite code means */
+      if(j.status==='given'){ giftToast(); } else if(j.status==='denied'){ if(j.reason==='referral') refBlockedToast(); else deniedToast(); }
       return j;
     }catch(e){ giftFailedFor=u.uid; console.warn('[credits] gift worker',e); return null; }
   }
+
+  /* ---------- referrals (all decisions are made by the referral Worker, never by this page) ---------- */
+  var refEarnedSeen=null, refCapSeen=null;
+  async function refPost(path, body){
+    var u=cu(); if(!u) throw new Error('signed-out');
+    if(!REF_API) throw new Error('ref-not-set');
+    var tok=await u.getIdToken();
+    var ac=new AbortController(), tm=setTimeout(function(){ ac.abort(); },20000);
+    try{
+      var r=await fetch(String(REF_API).replace(/\/+$/,'')+path,{ method:'POST', signal:ac.signal,
+        headers:{ 'Authorization':'Bearer '+tok, 'Content-Type':'application/json' }, body:JSON.stringify(body||{}) });
+      var j=await r.json().catch(function(){ return null; });
+      if(!r.ok||!j){ var e=new Error('referral '+r.status); e.status=r.status; throw e; }
+      return j;
+    } finally { clearTimeout(tm); }
+  }
+  async function refMe(){
+    if(!REF_API||isAdmin()) return;
+    try{
+      var j=await refPost('/referral/me',{ deviceId:devId() });
+      if(j&&j.code){ C.ref={ code:j.code, count:j.count|0, earned:j.earned|0, today:j.today|0, cap:j.cap|0, resetAt:Date.now()+(Number(j.resetMs)||0) }; paint(); }
+    }catch(e){ console.warn('[referral] me',e); }
+  }
+  function refLink(){ return location.href.split(/[?#]/)[0].replace(/index\.html$/i,'')+'?ref='+encodeURIComponent(C.ref.code); }
+  function refLimitHtml(r){
+    var cap=r.cap||50, ms=Math.max(0,(r.resetAt||0)-Date.now()), h=Math.floor(ms/3600000), m=Math.ceil((ms%3600000)/60000);
+    if(m===60){ h++; m=0; }
+    if(ms>0 && r.today>=cap) return '<p class="tp-cr-note left tp-ref-limit"><b>Daily bonus limit reached</b> ('+cap+' of '+cap+' credits). Invite bonuses start again in '+(h?h+'h ':'')+m+'m.</p>';
+    return '<p class="tp-cr-note left">Today: '+(ms>0?r.today:0)+' of '+cap+' bonus credits earned.</p>';
+  }
+  function refCardHtml(){
+    if(!REF_API||isAdmin()) return '';
+    var r=C.ref;
+    var body = r
+      ? '<div class="tp-ref-link">'+esc(refLink())+'</div>'
+        +'<div class="tp-ref-btns"><button type="button" class="tp-cr-send" onclick="tpRefShare()">Share invite link</button><button type="button" class="tp-cr-ghost" onclick="tpRefCopy()">Copy link</button></div>'
+        +'<div class="tp-ref-stats"><div><b>'+r.count+'</b><span>Friends joined</span></div><div><b>'+r.earned+'</b><span>Credits earned</span></div></div>'
+        +refLimitHtml(r)
+      : '<p class="tp-cr-note left">'+(C.loaded?'Loading your invite link…':'Your invite link appears here once your account is ready.')+'</p>';
+    return '<div class="tp-cr-sub">Invite friends, earn credits</div>'
+      +'<p class="tp-cr-note left">Each friend who joins with your link gets '+FREE_GIFT+' free credits, and you get '+REF_BONUS+' credits once they have registered and signed in. You can earn up to 50 credits every 24 hours from invites. Using your own link, or your own accounts, earns nothing.</p>'+body;
+  }
+  window.tpRefCopy=async function(){
+    if(!C.ref) return; var l=refLink();
+    try{ await navigator.clipboard.writeText(l); toast('Invite link copied'); }
+    catch(e){ try{ var t=document.createElement('textarea'); t.value=l; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Invite link copied'); }catch(_){ toast(l); } }
+  };
+  window.tpRefShare=async function(){
+    if(!C.ref) return; var l=refLink();
+    if(navigator.share){ try{ await navigator.share({ title:'Nbatools invite', text:'Join me on Nbatools and get '+FREE_GIFT+' free credits.', url:l }); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+    window.tpRefCopy();
+  };
 
   /* New account: the Worker opens the wallet (with 50 credits, or with 0 if this phone/network already had the gift). */
   async function createWallet(u, wref){
@@ -26411,11 +26510,18 @@ body{-webkit-overflow-scrolling:touch}
   }
   function watch(u){
     stop(); var d=db(); if(!d){ C.error=true; paint(); return; }
-    watchUid=u.uid; firstP=true; prevStatus={};
+    watchUid=u.uid; firstP=true; prevStatus={}; refEarnedSeen=null; refCapSeen=null; refMe();
     var wref=d.collection('wallets').doc(u.uid);
     unsubW=wref.onSnapshot(function(s){
       if(!s.exists){ createWallet(u, wref); return; }   /* new account */
       var w=s.data()||{}; C.balance=Number(w.balance)||0; C.loaded=true; C.error=false; C.freeGiftClaimed=!!w.freeGiftClaimed;
+      var rEarn=Number(w.referralEarned)||0;
+      if(refEarnedSeen!==null && rEarn>refEarnedSeen){ try{ toast('\uD83C\uDF89 A friend joined with your link: +'+(rEarn-refEarnedSeen)+' credits'); }catch(e){} refMe(); }
+      refEarnedSeen=rEarn;
+      var rCap=Number(w.referralCapHits)||0;
+      if(refCapSeen!==null && rCap>refCapSeen){ try{ toast('Daily invite bonus limit reached ('+((C.ref&&C.ref.cap)||50)+' credits). Someone joined with your link, but no bonus was added. You can earn invite bonuses again after 24 hours.'); }catch(e){} refMe(); }
+      refCapSeen=rCap;
+
       /* Existing account that has not had its free gift yet: give it once. */
       if(!w.freeGiftClaimed && !w.freeGiftDenied && !isAdmin()) claimFreeGift(u);
       if(u.email && lc(w.email)!==lc(u.email)) wref.update({ email:lc(u.email) }).catch(function(){});
@@ -26496,6 +26602,7 @@ body{-webkit-overflow-scrolling:touch}
       +'<div class="card pad" id="tp-sub-dyn">'+subDyn()+'</div>'
       +'<div class="tp-cr-packs tp-sub-plans">'+cards+'</div>'
       +'<p class="tp-cr-note">Payment is by bank transfer. Credits are added after your payment is approved.</p>'
+      +(REF_API&&!isAdmin()?'<div class="card pad tp-ref-card" id="tp-ref-card" style="margin-top:18px">'+refCardHtml()+'</div>':'')
       +navBar('home')+'</div></div>';
   };
 
