@@ -27859,6 +27859,47 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
 @keyframes tpaDot{0%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
 @media (max-width:480px){.tpa-panel{right:8px;width:calc(100vw - 16px);bottom:calc(84px + env(safe-area-inset-bottom,0px));border-radius:24px}}
 @media (prefers-reduced-motion:reduce){#tpa-root *,#tpa-root *::before,#tpa-root *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+/* ===== Zara media cards: pictures, music, video, map ===== */
+.tpa-m.zm-card{white-space:normal;width:min(340px,94%);padding:12px}
+.zm-card h4{margin:0 0 9px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#737a74);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zm-grid button{position:relative;display:block;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:1/1;background:var(--surface2,#eef1ec);cursor:pointer}
+.zm-grid img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:transform .4s ease,opacity .3s ease}
+.zm-grid img.ok{opacity:1}
+.zm-grid button:hover img{transform:scale(1.06)}
+.zm-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.zm-row:empty{display:none}
+.zm-note{margin-top:8px;font-size:11.5px;line-height:1.45;color:var(--muted,#737a74)}
+.zm-note:empty{display:none}
+.zm-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line,#dde2dc);background:var(--surface2,#eef1ec);color:var(--ink,#101311);font:700 12.5px/1 inherit;font-family:inherit;padding:9px 13px;border-radius:999px;cursor:pointer;text-decoration:none;transition:transform .2s ease}
+.zm-pill:hover{transform:translateY(-1px)}
+.zm-pill.pri{background:var(--axe-accent,var(--tpa-a));color:var(--tpa-on,#111);border-color:transparent}
+.zm-pill:disabled{opacity:.55;cursor:default;transform:none}
+.zm-now{display:flex;gap:11px;align-items:center}
+.zm-art{flex:none;width:68px;height:68px;border-radius:12px;object-fit:cover;background:var(--surface2,#eef1ec);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.zm-meta{min-width:0}
+.zm-title{font-weight:700;font-size:14.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.zm-sub{margin-top:2px;font-size:12.5px;color:var(--muted,#737a74);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zm-ctl{display:flex;align-items:center;gap:8px;margin-top:11px}
+.zm-btn{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line,#dde2dc);background:var(--surface2,#eef1ec);color:var(--ink,#101311);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.zm-btn:disabled{opacity:.4;cursor:default}
+.zm-btn svg{width:16px;height:16px;fill:currentColor}
+.zm-btn.zm-play{width:44px;height:44px;background:var(--axe-accent,var(--tpa-a));color:var(--tpa-on,#111);border-color:transparent}
+.zm-btn.zm-play svg{width:19px;height:19px}
+.zm-bar{flex:1;min-width:40px;height:8px;border-radius:99px;background:var(--surface2,#eef1ec);border:1px solid var(--line,#dde2dc);cursor:pointer;overflow:hidden}
+.zm-bar i{display:block;height:100%;width:0;background:var(--axe-accent,var(--tpa-a));transition:width .25s linear}
+.zm-time{flex:none;min-width:30px;text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--muted,#737a74)}
+.zm-map{display:block;width:100%;height:210px;border:0;border-radius:12px;background:var(--surface2,#eef1ec)}
+.zm-lb{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(6,8,7,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:zmFade .25s ease}
+.zm-lb figure{margin:0;max-width:min(94vw,980px);max-height:92vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.zm-lb img{max-width:100%;max-height:74vh;object-fit:contain;border-radius:12px;background:#111}
+.zm-lb figcaption{color:#f2f4f2;font:500 13px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;max-width:92vw}
+.zm-lb figcaption a{color:#ffe600;text-decoration:underline}
+.zm-lb-x,.zm-lb-nav{position:absolute;border:0;border-radius:50%;width:44px;height:44px;padding:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.zm-lb-x{top:calc(14px + env(safe-area-inset-top,0px));right:14px}
+.zm-lb-nav.prev{left:10px;top:50%;transform:translateY(-50%)}
+.zm-lb-nav.next{right:10px;top:50%;transform:translateY(-50%)}
+@keyframes zmFade{from{opacity:0}to{opacity:1}}
 </style>
 
 <div id="tpa-root">
@@ -33469,6 +33510,510 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
       || /\bwho (else )?(uses|is using|signed up|registered)\b/.test(l);
   }
 
+  /* ===================== ZARA MEDIA: pictures, music, video, maps =====================
+     Zara fetches real things from the web and shows them inside the chat. No API keys needed:
+       pictures -> Openverse (open-licensed photos), falling back to Wikimedia Commons
+       music    -> iTunes Search (30-second previews + artwork) with links to the full song
+       video    -> a YouTube search link (videos can't be embedded without a key)
+       maps     -> OpenStreetMap (place lookup by Nominatim)
+     Two ways in: (1) plain requests ("show a pizza picture", "play me a Davido song") are recognised here instantly;
+     (2) when the AI decides on its own it writes a tag such as [[IMAGE: pizza]] or [[MUSIC: Davido Fall]] in its reply,
+     and that tag is turned into the same card. All remote text is inserted with textContent, never as HTML. */
+  var ZM={last:null,music:null,img:null,cur:null,hint:false};
+  var ZM_RANDOM=['Davido','Burna Boy','Wizkid','Rema','Tems','Ayra Starr','Asake','Tiwa Savage','Fireboy DML','Omah Lay','Kizz Daniel','Olamide','Beyonce','Rihanna','Drake','The Weeknd','Taylor Swift','Bruno Mars','Dua Lipa','Ed Sheeran','Adele','Usher','Ariana Grande'];
+  var ZM_MOODS={sad:'sad songs',happy:'happy songs',chill:'chill vibes',relax:'relaxing music',relaxing:'relaxing music',party:'party hits',gym:'workout music',workout:'workout music',love:'love songs',romantic:'romantic songs',sleep:'sleep music',study:'study music',focus:'focus music',dance:'dance hits',hype:'hype songs',motivational:'motivational songs',worship:'worship songs',gospel:'gospel songs',morning:'morning music',driving:'road trip songs',road:'road trip songs',throwback:'throwback hits',birthday:'birthday songs',wedding:'wedding songs'};
+  var ZM_BAD=/\b(porn\w*|nude\w*|naked|nsfw|xxx|hentai|onlyfans|erotic\w*|sex ?(?:tape|video|pic|pics|photo|photos)|boobs?|pussy|penis|vagina|dick pic|gore|beheading|decapitat\w*|dismember\w*|corpses?|dead bod(?:y|ies))\b/i;
+  var ZM_APP=/\b(shipments?|flights?|receipts?|credits?|invoices?|accounts?|profile|settings?|pages?|screens?|tabs?|buttons?|menu|dashboard|history|status|balance|payments?|tracking|tracker|licen[sc]es?|ids?|id cards?|passwords?|login|log ?out|sign ?in|app|nbatools|zara)\b/;
+  var ZM_SELF=/\b(me|my|mine|myself|our|us|this|these|those|that|here|attached|uploaded|screenshot|selfie)\b/;
+  var ZM_HELP='YOU CAN SHOW REAL THINGS IN THIS CHAT. When the user asks to see a picture or photo, hear or play a song, watch a video, or see a place on a map, write one friendly sentence and then put a tag at the very end of your reply, on its own: [[IMAGE: short search words]] shows real pictures from the web (also for \"what does X look like\"); [[MUSIC: artist and/or song]] finds a song and plays it in the chat (for \"a song by X\" use just the artist; for a mood or genre use that, like chill afrobeats); [[VIDEO: search words]] opens a YouTube search for a video, trailer or clip; [[MAP: place]] shows a map of a place. Never explain or mention the tag. Only use a tag when the user clearly wants to see or hear something. You CAN do this, so never say you are unable to show pictures or play music. Songs play as 30-second previews with links to the full song, so say that if asked.';
+
+  /* ---------- small helpers ---------- */
+  function zmNorm(s){
+    return String(s||'').toLowerCase().replace(/[\u2018\u2019\u02bc`]/g,"'").replace(/[\u201c\u201d"]/g,' ')
+      .replace(/[^a-z0-9'&+\u00c0-\u024f\s.\-]/g,' ').replace(/[.\-]+(?=\s|$)/g,' ').replace(/\s+/g,' ').trim();
+  }
+  function zmStrip(s){
+    s=String(s||'').replace(/^(?:(?:hey|hi|hello|ok|okay|yo|so|um|uh|oh)\s+)*(?:zara|zarah|nbatools ai)\s+/,'');
+    var prev;
+    do{ prev=s;
+      s=s.replace(/^(?:please|pls|plz|kindly|just|now|quickly|then|and|also|actually|um|uh|hey|ok|okay|zara)\s+/,'')
+         .replace(/^(?:(?:can|could|would|will)\s+(?:you|u)(?:\s+please)?|i(?:'d| would| want| wanna| need)(?:\s+(?:like|love))?(?:\s+you)?(?:\s+to)?|let'?s|lets|go ahead and|you should|try to)\s+/,'');
+    }while(s!==prev);
+    return s;
+  }
+  function zmText(h){
+    try{ return (new DOMParser().parseFromString(String(h||''),'text/html').body.textContent||'').replace(/\s+/g,' ').trim(); }
+    catch(e){ return String(h||'').replace(/<[^>]*>/g,'').trim(); }
+  }
+  function zmUrl(u){ u=String(u||'').trim(); if(/^http:\/\//i.test(u)) u='https://'+u.slice(7); return /^https:\/\//i.test(u)?u:''; }
+  function zmJson(url,ms){
+    var ctrl=('AbortController' in window)?new AbortController():null, tm=setTimeout(function(){ if(ctrl) ctrl.abort(); },ms||9000);
+    return fetch(url,ctrl?{signal:ctrl.signal}:{}).then(function(r){ clearTimeout(tm); if(!r.ok) throw new Error('http '+r.status); return r.json(); },function(e){ clearTimeout(tm); throw e; });
+  }
+  function zmDrop(el){ try{ el.classList.remove('tpa-typing'); if(el.parentNode) el.parentNode.removeChild(el); }catch(e){} }
+  function zmShow(q){ return String(q||'').replace(/[*`_\[\]]/g,'').replace(/\s+/g,' ').trim(); }
+  function zmCap(q){ q=zmShow(q); return q.charAt(0).toUpperCase()+q.slice(1); }
+  function zmHead(d,t){ var h=document.createElement('h4'); h.textContent=t; d.appendChild(h); }
+  function zmLink(label,href,cls){
+    var a=document.createElement('a'); a.className=cls||'zm-pill'; a.textContent=label; a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; return a;
+  }
+  function zmFmt(t){ t=Math.max(0,Math.floor(t||0)); return Math.floor(t/60)+':'+(t%60<10?'0':'')+(t%60); }
+  function zmTokens(q){
+    return String(q||'').toLowerCase().split(/[^a-z0-9\u00c0-\u024f']+/).filter(function(w){ return w.length>1&&!/^(?:the|and|feat|ft|of|by|an|to|in|on|for|songs?|music|hits?)$/.test(w); });
+  }
+  /* wait until Zara has finished speaking before music starts, so the two never overlap */
+  function zmWhenQuiet(fn){
+    var n=0;
+    setTimeout(function tick(){
+      var talking=false; try{ talking=!!(speechBusy||(speechQ&&speechQ.length)); }catch(e){}
+      if(!talking||n++>36) return fn();
+      setTimeout(tick,250);
+    },500);
+  }
+  function zmSubject(x){
+    x=String(x||'').trim();
+    if(/\s(?:and|then|also|but|so)\s+(?:tell|explain|describe|give|write|say|what|how|why|who|when|where|show|play|send|search|find|list|compare|make|create|can|could|please)\b/.test(' '+x)) return '';
+    var prev;
+    do{ prev=x;
+      x=x.replace(/\s+(?:please|pls|plz|for me|to me|thanks|thank you|now|right now|quickly|real quick|again|too|also|online|on the internet|from the internet|from the web|on the web|on google|from google)$/,'')
+         .replace(/^(?:a|an|the|some|any|few|more|nice|good|cool|beautiful|great|best|random|real|hd|high quality|of|for|about)\s+/,'');
+    }while(x!==prev);
+    return x.replace(/\s+/g,' ').trim();
+  }
+  function zmObjClean(o){
+    var x=' '+o+' ';
+    x=x.replace(/ (?:on|via|using|through) (?:spotify|youtube|you tube|apple music|audiomack|boomplay|itunes|deezer|tidal|soundcloud|the radio|my phone|this phone) /g,' ');
+    x=x.replace(/ (?:for me|to me|for us|please|pls|plz|now|right now|real quick|quickly|again|thanks|thank you|if you can|for a bit|for a while|loud|out loud|on repeat) /g,' ');
+    x=x.trim();
+    var prev;
+    do{ prev=x; x=x.replace(/^(?:me|us|a|an|some|any|the|one|something|anything|my|your|that|this)\s+/,''); }while(x!==prev);
+    x=x.replace(/\b(?:songs?|music|tracks?|tunes?|jams?|bangers?|audio|singles?|records?|playlist)\b/g,' ');
+    x=x.replace(/\b(?:by|from|of|called|titled|named|the song|the track)\b/g,' ');
+    return x.replace(/\s+/g,' ').trim().slice(0,80);
+  }
+
+  /* ---------- intent recognition ---------- */
+  function zmMusicIntent(raw){
+    var s=zmStrip(zmNorm(raw)); if(!s||s.length>120) return null;
+    var o=null, m, explicit=false;
+    if((m=s.match(/^(?:play|put on|spin|blast|stream|queue(?: up)?|throw on)\s+(.+)$/))) o=m[1];
+    else if((m=s.match(/^(?:listen(?:ing)? to|hear|i (?:feel like|(?:'m| am) in the mood to) (?:listen(?:ing)? to|hear))\s+(.+)$/))){ o=m[1]; explicit=true; }
+    else if((m=s.match(/^(?:give|get|find|send|bring|show|recommend|suggest)\s+me\s+(.+)$/))){
+      o=m[1]; if(!/\b(songs?|music|tracks?|tunes?|jams?|bangers?|playlist)\b/.test(o)) return null; explicit=true;
+    }
+    if(o==null) return null;
+    if(/\b(videos?|trailers?|clips?|youtube|movies?|films?|netflix|tiktok|reels?)\b/.test(o)) return null;     /* the video card handles these */
+    var hasNoun=/\b(songs?|music|tracks?|tunes?|jams?|bangers?|playlist)\b/.test(o);
+    if(!explicit && !hasNoun && !/\bby\b/.test(o) && /\b(games?|chess|ludo|cards|football|soccer|basketball|tennis|golf|truth or dare|trivia|quiz|riddles?|hangman|scrabble|monopoly|fifa|pubg|minecraft|roblox|fortnite|prank|joke|role|podcast|radio|recording|call|with me|against)\b/.test(o)) return null;
+    var q=zmObjClean(o);
+    if(/^(?:it|that|this|them|those|these|something else|another(?: one)?|the|that song|this song|next(?: one| song)?|previous|the previous|last|the last)$/.test(q)) return null;
+    if(ZM_BAD.test(q)) return null;
+    var vague=!q||/^(?:good|nice|great|new|latest|popular|best|favou?rite|random|cool|fire|hot|banger|bangers|hits?|top|trending|anything|something|whatever|any|some|more|different|other|decent|lit|dope|sweet|fun|surprise me)$/.test(q);
+    return {q:vague?'':q,random:vague};
+  }
+  function zmVideoIntent(raw){
+    var s=zmStrip(zmNorm(raw)); if(!s||s.length>140) return null;
+    if(/\b(download|save|record|edit|upload|call|compress|convert|my video|this video|that video)\b/.test(s)) return null;
+    if(!/\b(videos?|trailers?|clips?|youtube|tutorial)\b/.test(s)) return null;
+    var m=s.match(/^(?:play|show|find|watch|search(?: for)?|get|bring|open|put on|look up|look for|give|send|i (?:want|wanna) (?:to )?watch|let me watch|let me see)\s+(?:me\s+)?(.+)$/);
+    if(!m) return null;
+    var x=m[1], m2=x.match(/\b(?:videos?|clips?)\s+(?:of|about|on|for|showing)\s+(.+)$/);
+    if(m2) x=m2[1]; else x=x.replace(/\b(?:on|in|from) youtube\b/g,' ').replace(/\byoutube\b/g,' ');
+    x=zmSubject(x);
+    if(!x||x.length<2||ZM_BAD.test(x)||ZM_SELF.test(x)) return null;
+    if(!/\b(videos?|trailers?|clips?|tutorial)\b/.test(x)) x+=' video';
+    return {q:x.slice(0,90)};
+  }
+  function zmMapIntent(raw){
+    var s=zmStrip(zmNorm(raw)); if(!s||s.length>120) return null; var m, p='';
+    if((m=s.match(/^(?:show|open|find|get|pull up|display|give|bring|load)\s+(?:me\s+)?(?:a\s+|the\s+)?map\s+(?:of|for|to)\s+(.+)$/))) p=m[1];
+    else if((m=s.match(/^(?:show|open|find|locate|get|pull up|display|put)\s+(?:me\s+)?(.+?)\s+(?:on|in)\s+(?:a\s+|the\s+|google\s+|apple\s+)?maps?$/))) p=m[1];
+    else if((m=s.match(/^map\s+(?:of|for)\s+(.+)$/))) p=m[1];
+    else if((m=s.match(/^(?:give me |get |show me )?directions?\s+(?:to|for)\s+(.+)$/))) p=m[1];
+    else if((m=s.match(/^where (?:is|are)\s+(.+?)\s+(?:on (?:the )?map|located)$/))) p=m[1];
+    else return null;
+    p=zmSubject(p);
+    if(!p||p.length<2||ZM_APP.test(p)||ZM_SELF.test(p)||ZM_BAD.test(p)) return null;
+    return {q:p.slice(0,100)};
+  }
+  function zmImageIntent(raw){
+    var s=zmStrip(zmNorm(raw)).replace(/\s+(?:please|pls|plz)$/,''); if(!s||s.length>140) return null;
+    if(/\b(generate|create|draw|design|paint|render|edit|animate|logo|make|build|remove|enhance|upscale|restore|colou?rize|convert|transform|turn|background|screenshot|ai)\b/.test(s)) return null;
+    if(/\bmap\b/.test(s)) return null;
+    var PIC='(?:pictures?|photos?|photographs?|images?|pics?|wallpapers?|snaps?|photography)';
+    var VERB='(?:show|send|get|find|bring|fetch|display|give|pull up|search(?: for)?|look up|google|look for|see|let me see|lemme see|can i see|could i see|i (?:want|wanna) (?:to )?see|i(?:\'d| would) like to see)';
+    var m, sub=null;
+    if((m=s.match(new RegExp('^'+VERB+'\\s+(?:me\\s+)?(?:(?:a|an|some|any|the|few|a few|couple of|a couple of|more|nice|good|cool|beautiful|great|best|random|real|hd|high quality)\\s+)*'+PIC+'(?:\\s+(?:of|for|about|with|showing|featuring|on|from))?\\s*(.*)$')))) sub=m[1];
+    else if((m=s.match(new RegExp('^(?:a |an |some |any )?'+PIC+'\\s+(?:of|for|about)\\s+(.+)$')))) sub=m[1];
+    else if((m=s.match(new RegExp('^'+VERB+'\\s+(?:me\\s+)?(?:a|an|some|any|the)?\\s*(.+?)\\s+'+PIC+'$')))) sub=m[1];
+    else if((m=s.match(/^(?:show me )?(?:what|how)\s+(?:(?:does|do|did|is|are)\s+)?(?:a\s+|an\s+|the\s+)?(.+?)\s+looks?\s+like$/))) sub=m[1];
+    else if((m=s.match(new RegExp('^([a-z0-9\' &-]+?)\\s+'+PIC+'(?:\\s+please)?$')))) sub=m[1];
+    if(sub==null) return null;
+    sub=zmSubject(sub);
+    if(!sub||sub.length<2||sub.length>70||sub.split(' ').length>8) return null;
+    if(ZM_APP.test(sub)||ZM_SELF.test(sub)||/^(?:pictures?|photos?|images?|pics?)$/.test(sub)) return null;
+    return {q:sub};
+  }
+  /* follow-ups after a card: next song, pause, more pictures, what song is this... */
+  function zmControl(raw){
+    if(!ZM.last||Date.now()-ZM.last.ts>1800000) return null;
+    var s=zmStrip(zmNorm(raw)); if(!s||s.length>48) return null;
+    var kind=ZM.last.kind, m=ZM.music, playing=!!(m&&!m.paused());
+    if(m&&/^(?:pause|pause (?:it|that|this|the (?:music|song|track)|music|song|track)|stop (?:the )?(?:music|song|track|playing)|stop (?:it|that|this)|stop playing|turn (?:it|the music|the song|that) off|turn off (?:the )?(?:music|song)|mute (?:the )?(?:music|song)|shut (?:the )?music(?: off)?)$/.test(s)){
+      if(!playing) return null;
+      return function(){ m.pause(); addMsg('assistant',pickOf(["Paused. Just say \u201cplay\u201d when you want it back. \u23F8\uFE0F","Okay, music paused. \u23F8\uFE0F"]),null,'done'); return Promise.resolve(); };
+    }
+    if(m&&/^(?:resume|continue|continue playing|keep playing|unpause|play on|play|play it|play that|play this|play (?:the )?(?:music|song|track))$/.test(s)){
+      return function(){ if(m.paused()){ m.play(); addMsg('assistant',pickOf(["Back on. \uD83C\uDFB6","Playing again. \uD83C\uDFA7"]),null,'done'); } else addMsg('assistant',"It's already playing. \uD83C\uDFB6",null,'done'); return Promise.resolve(); };
+    }
+    if(m&&/^(?:again|play (?:it |that |this |the (?:song|music|track) )?again|replay|replay (?:it|that|the (?:song|track))|repeat|repeat (?:it|that|the (?:song|track))|one more time|play it back|play that back)$/.test(s)){
+      return function(){ m.restart(); addMsg('assistant',"Playing it again. \uD83D\uDD01",null,'done'); return Promise.resolve(); };
+    }
+    if(m&&/^(?:what(?:'s| is) (?:this|that|the) (?:song|track|music)(?: called)?|what song is (?:this|that)|who(?:'s| is) (?:the )?(?:singer|artist)|who sings (?:this|that)|who (?:is )?singing(?: this| that)?|name of (?:this|the) song|song name|what(?:'s| is) playing|what are you playing)$/.test(s)){
+      return function(){ var t=m.st.list[m.st.i]; addMsg('assistant',"That's **"+zmShow(t.title)+"** by **"+zmShow(t.artist)+"**"+(t.album?", from the album *"+zmShow(t.album)+"*":'')+". \uD83C\uDFB6",null,'done'); return Promise.resolve(); };
+    }
+    if(kind==='music'&&m){
+      if(/^(?:next|next (?:one|song|track|music)|skip|skip (?:it|this|that|this song|the song)|another(?: one| song| track)?|play (?:the )?next(?: one| song| track)?|play another(?: one| song| track)?|something else|play something else|different (?:one|song|track)|play (?:a )?different (?:one|song|track)|change (?:the )?(?:song|track|music)|switch (?:the )?(?:song|track)|one more|play one more|more music|more songs|more like (?:this|that|it))$/.test(s))
+        return function(){ return zmNextTrack(1); };
+      if(/^(?:previous|previous (?:one|song|track)|play (?:the )?(?:previous|last) (?:one|song|track)|the (?:previous|last) (?:one|song|track)|last (?:one|song|track))$/.test(s))
+        return function(){ return zmNextTrack(-1); };
+    }
+    if(kind==='image'&&ZM.img&&/^(?:more|more please|show more|show me more|more (?:pictures|photos|images|pics)|show (?:me )?(?:more|another|different|other)(?: ones?| pictures?| photos?| images?| pics?)?|another(?: one| picture| photo| image| pic)?|different (?:ones?|pictures?|photos?|images?|pics?)|other (?:ones?|pictures?|photos?|images?|pics?)|next (?:one|ones|set|pictures?|photos?|images?)|next)$/.test(s))
+      return function(){ return zmMoreImages(); };
+    return null;
+  }
+  function zmRoute(text){
+    var t=String(text||''); if(t.length>240) return null;     /* long messages go to the AI */
+    var c=zmControl(t); if(c) return c;
+    var mu=zmMusicIntent(t); if(mu) return function(){ return zmDoMusic(mu); };
+    var vi=zmVideoIntent(t); if(vi) return function(){ return zmDoVideo(vi.q); };
+    var mp=zmMapIntent(t); if(mp) return function(){ return zmDoMap(mp.q); };
+    var im=zmImageIntent(t); if(im) return function(){ return zmDoImage(im.q); };
+    return null;
+  }
+
+  /* ---------- searches ---------- */
+  async function zmImageSearch(q,page){
+    page=page||1; var out=[], seen={};
+    function add(it){ if(!it.thumb||!it.full||seen[it.full]) return; seen[it.full]=1; out.push(it); }
+    try{
+      var d=await zmJson('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&page_size=12&page='+page+'&mature=false',9000);
+      (d.results||[]).forEach(function(r){
+        var lic=String(r.license||'').toLowerCase(), ver=r.license_version?(' '+r.license_version):'';
+        add({thumb:zmUrl(r.thumbnail||r.url),full:zmUrl(r.url),title:zmText(r.title)||q,by:zmText(r.creator||''),
+             lic:lic==='pdm'?'Public domain':('CC '+lic.toUpperCase()+ver).trim(),page:zmUrl(r.foreign_landing_url||r.url),src:'Openverse'});
+      });
+    }catch(e){ console.warn('[zm] openverse',e); }
+    if(out.length<6){
+      try{
+        var u='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=16&gsroffset='+((page-1)*16)+'&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=500&format=json&formatversion=2&origin=*';
+        var c=await zmJson(u,9000), pages=(c.query&&c.query.pages)||[];
+        pages.sort(function(a,b){ return (a.index||0)-(b.index||0); });
+        pages.forEach(function(p){
+          var ii=p.imageinfo&&p.imageinfo[0]; if(!ii||!/^image\/(?:jpeg|png|webp)$/.test(ii.mime||'')) return;
+          var md=ii.extmetadata||{};
+          add({thumb:zmUrl(ii.thumburl||ii.url),full:zmUrl(ii.url),title:zmText(md.ObjectName&&md.ObjectName.value)||zmText(String(p.title||'').replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,''))||q,
+               by:zmText(md.Artist&&md.Artist.value),lic:zmText(md.LicenseShortName&&md.LicenseShortName.value),page:zmUrl(ii.descriptionurl),src:'Wikimedia Commons'});
+        });
+      }catch(e){ console.warn('[zm] commons',e); }
+    }
+    return out;
+  }
+  async function zmMusicSearch(term){
+    var d=await zmJson('https://itunes.apple.com/search?media=music&entity=song&limit=25&term='+encodeURIComponent(term),9000);
+    var wantsOdd=/karaoke|tribute|instrumental|cover|lullaby/i.test(term), seen={}, out=[];
+    (d.results||[]).forEach(function(r){
+      var prev=zmUrl(r.previewUrl); if(!prev||!r.trackName) return;
+      var key=(r.trackName+'|'+r.artistName).toLowerCase(); if(seen[key]) return; seen[key]=1;
+      if(!wantsOdd&&/karaoke|tribute|instrumental|originally performed|made famous|in the style of|cover version|lullaby/i.test(r.trackName+' '+(r.collectionName||'')+' '+(r.artistName||''))) return;
+      out.push({title:String(r.trackName),artist:String(r.artistName||''),album:String(r.collectionName||''),
+                art:zmUrl(String(r.artworkUrl100||'').replace(/\/\d+x\d+bb\./,'/300x300bb.')),prev:prev,link:zmUrl(r.trackViewUrl)});
+    });
+    var qt=zmTokens(term);
+    if(qt.length){
+      out.forEach(function(t,i){ var a=t.artist.toLowerCase(), n=t.title.toLowerCase(), al=t.album.toLowerCase(), sc=0;
+        qt.forEach(function(w){ if(a.indexOf(w)>-1) sc+=3; if(n.indexOf(w)>-1) sc+=2; if(al.indexOf(w)>-1) sc+=1; }); t._s=sc-i*0.01; });
+      out.sort(function(x,y){ return y._s-x._s; });
+    }
+    return out;
+  }
+  async function zmGeocode(q){
+    var d=await zmJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q),9000), r=d&&d[0]; if(!r) return null;
+    var lat=parseFloat(r.lat), lon=parseFloat(r.lon); if(!isFinite(lat)||!isFinite(lon)) return null;
+    var bb=(r.boundingbox||[]).map(function(v){ return parseFloat(v); }), s=bb[0], n=bb[1], w=bb[2], e=bb[3];
+    if(![s,n,w,e].every(isFinite)){ s=lat-0.01; n=lat+0.01; w=lon-0.015; e=lon+0.015; }
+    var pl=Math.max(0.004,(n-s)*0.15), po=Math.max(0.006,(e-w)*0.15);
+    return {lat:lat,lon:lon,name:String(r.display_name||q),bbox:[w-po,s-pl,e+po,n+pl]};
+  }
+
+  /* ---------- picture card + viewer ---------- */
+  function zmLightbox(list,i){
+    var lb=document.createElement('div'); lb.className='zm-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true'); lb.setAttribute('aria-label','Picture viewer');
+    var fig=document.createElement('figure'), img=document.createElement('img'), cap=document.createElement('figcaption');
+    var x=ieMk('button','zm-lb-x','\u2715'), pv=ieMk('button','zm-lb-nav prev','\u2039'), nx=ieMk('button','zm-lb-nav next','\u203A');
+    x.type=pv.type=nx.type='button'; x.setAttribute('aria-label','Close'); pv.setAttribute('aria-label','Previous picture'); nx.setAttribute('aria-label','Next picture');
+    img.referrerPolicy='no-referrer';
+    fig.appendChild(img); fig.appendChild(cap); lb.appendChild(x); lb.appendChild(pv); lb.appendChild(nx); lb.appendChild(fig);
+    if(list.length<2){ pv.style.display=nx.style.display='none'; }
+    function show(k){
+      i=(k+list.length)%list.length; var it=list[i];
+      img.onerror=function(){ img.onerror=null; if(img.src!==it.thumb) img.src=it.thumb; };
+      img.src=it.full; img.alt=it.title;
+      cap.textContent='';
+      var b=document.createElement('strong'); b.textContent=it.title; cap.appendChild(b); cap.appendChild(document.createElement('br'));
+      var bits=[]; if(it.by) bits.push('Photo: '+it.by); if(it.lic) bits.push(it.lic); bits.push('via '+it.src);
+      cap.appendChild(document.createTextNode(bits.join(' \u00B7 ')));
+      if(it.page){ cap.appendChild(document.createTextNode(' \u00B7 ')); cap.appendChild(zmLink('Source \u2197',it.page,'')); }
+    }
+    function close(){ document.removeEventListener('keydown',key,true); if(lb.parentNode) lb.parentNode.removeChild(lb); }
+    function key(e){ if(e.key==='Escape'){ e.stopPropagation(); close(); } else if(e.key==='ArrowLeft') show(i-1); else if(e.key==='ArrowRight') show(i+1); }
+    lb.addEventListener('click',function(e){ if(e.target===lb||e.target===fig) close(); });
+    x.onclick=close; pv.onclick=function(){ show(i-1); }; nx.onclick=function(){ show(i+1); };
+    var tx=null;
+    lb.addEventListener('touchstart',function(e){ tx=e.touches[0].clientX; },{passive:true});
+    lb.addEventListener('touchend',function(e){ if(tx==null) return; var dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>50) show(dx<0?i+1:i-1); },{passive:true});
+    document.body.appendChild(lb); document.addEventListener('keydown',key,true); show(i);
+  }
+  function zmImageCard(q,items){
+    var st={q:q,list:items.slice(),pos:0,page:1,done:false,busy:false,paint:null,more:null};
+    ZM.img=st;
+    return outCard(function(d){
+      zmHead(d,'Pictures \u00B7 '+zmShow(q));
+      var grid=ieMk('div','zm-grid'), row=ieMk('div','zm-row');
+      var more=ieMk('button','zm-pill pri','More pictures'); more.type='button';
+      row.appendChild(more); row.appendChild(zmLink('Google Images','https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q)));
+      d.appendChild(grid); d.appendChild(row); d.appendChild(ieMk('div','zm-note','Tap a picture to see it bigger and who took it.'));
+      st.paint=function(n){
+        var from=st.pos; st.list.slice(from,from+n).forEach(function(it,k){
+          var idx=from+k, btn=document.createElement('button'), im=document.createElement('img');
+          btn.type='button'; btn.setAttribute('aria-label','Open picture: '+it.title);
+          im.alt=it.title; im.loading='lazy'; im.referrerPolicy='no-referrer'; im.src=it.thumb;
+          im.onload=function(){ im.classList.add('ok'); };
+          im.onerror=function(){ if(btn.parentNode) btn.parentNode.removeChild(btn); };
+          btn.onclick=function(){ zmLightbox(st.list,idx); };
+          btn.appendChild(im); grid.appendChild(btn);
+        });
+        st.pos=Math.min(st.list.length,from+n);
+      };
+      st.more=async function(){
+        if(st.busy) return false; st.busy=true; more.disabled=true;
+        try{
+          if(st.pos>=st.list.length&&!st.done){
+            var next=await zmImageSearch(q,st.page+1); st.page++;
+            var have={}; st.list.forEach(function(t){ have[t.full]=1; });
+            var fresh=next.filter(function(t){ return !have[t.full]; });
+            if(!fresh.length) st.done=true; else st.list=st.list.concat(fresh);
+          }
+          if(st.pos<st.list.length){ st.paint(4); try{ scrollDown(); }catch(e){} }
+          else { more.textContent='No more pictures'; return false; }
+          return true;
+        }catch(e){ st.done=true; more.textContent='Could not load more'; return false; }
+        finally{ st.busy=false; if(more.textContent==='More pictures') more.disabled=false; }
+      };
+      more.onclick=function(){ st.more(); };
+      st.paint(4);
+    },180,'tpa-card zm-card');
+  }
+  async function zmMoreImages(){
+    var st=ZM.img; if(!st) return;
+    var ok=await st.more();
+    addMsg('assistant',ok?pickOf(["Here are some more. \uD83D\uDE0A","More coming up!","Here's another batch."]):"That's everything I could find for **"+zmShow(st.q)+"**. Try different words and I'll look again!",null,'done');
+  }
+
+  /* ---------- music card ---------- */
+  var ZM_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  var ZM_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  var ZM_PREV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>';
+  var ZM_NEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>';
+  function zmPlayerCard(list,idx,q,auto){
+    var st={list:list,i:idx,q:q,a:new Audio(),fails:0}, a=st.a, ui={};
+    a.preload='metadata';
+    var ctl={st:st,
+      pause:function(){ try{ a.pause(); }catch(e){} },
+      paused:function(){ return a.paused; },
+      play:function(){
+        var p; try{ p=a.play(); }catch(e){}
+        if(p&&p.catch) p.catch(function(){ if(ui.note) ui.note.textContent='Tap \u25B6 to play.'; });
+      },
+      restart:function(){ try{ a.currentTime=0; }catch(e){} ctl.play(); }
+    };
+    ZM.music=ctl;
+    function icon(on){ if(ui.play){ ui.play.innerHTML=on?ZM_PAUSE:ZM_PLAY; ui.play.setAttribute('aria-label',on?'Pause':'Play'); } }
+    function render(){
+      var t=st.list[st.i]; if(!t||!ui.title) return;
+      ui.title.textContent=t.title; ui.sub.textContent=t.artist+(t.album?' \u00B7 '+t.album:'');
+      if(t.art){ ui.art.src=t.art; ui.art.style.visibility='visible'; } else ui.art.style.visibility='hidden';
+      ui.bar.firstChild.style.width='0'; ui.time.textContent='0:00';
+      ui.prev.disabled=st.i<=0; ui.next.disabled=st.i>=st.list.length-1;
+      ui.links.textContent='';
+      var qq=t.artist+' '+t.title;
+      if(t.link) ui.links.appendChild(zmLink('Apple Music \u2197',t.link));
+      ui.links.appendChild(zmLink('YouTube \u2197','https://www.youtube.com/results?search_query='+encodeURIComponent(qq)));
+      ui.links.appendChild(zmLink('Spotify \u2197','https://open.spotify.com/search/'+encodeURIComponent(qq)));
+      ui.links.appendChild(zmLink('Audiomack \u2197','https://audiomack.com/search?q='+encodeURIComponent(qq)));
+      try{ if('mediaSession' in navigator&&window.MediaMetadata){ navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:t.album,artwork:t.art?[{src:t.art,sizes:'300x300',type:'image/jpeg'}]:[]}); } }catch(e){}
+    }
+    function load(play){
+      var t=st.list[st.i]; if(!t) return;
+      if(ZM.cur&&ZM.cur!==ctl) ZM.cur.pause();
+      a.src=t.prev; try{ a.load(); }catch(e){}
+      ui.note.textContent=''; render(); if(play) ctl.play();
+    }
+    function step(d){ var j=st.i+d; if(j<0||j>=st.list.length) return; st.i=j; load(!a.paused||d!==0); }
+    a.addEventListener('timeupdate',function(){ var dur=a.duration||30; if(ui.bar){ ui.bar.firstChild.style.width=Math.min(100,(a.currentTime/dur)*100)+'%'; ui.time.textContent=zmFmt(a.currentTime); } });
+    a.addEventListener('play',function(){
+      if(call&&call.on){ a.pause(); return; }              /* never play over a live call */
+      if(ZM.cur&&ZM.cur!==ctl) ZM.cur.pause();
+      ZM.cur=ctl; st.fails=0; icon(true);
+      try{ if('mediaSession' in navigator){ navigator.mediaSession.setActionHandler('pause',function(){ a.pause(); }); navigator.mediaSession.setActionHandler('play',function(){ ctl.play(); }); navigator.mediaSession.setActionHandler('nexttrack',function(){ step(1); }); navigator.mediaSession.setActionHandler('previoustrack',function(){ step(-1); }); } }catch(e){}
+    });
+    a.addEventListener('pause',function(){ icon(false); });
+    a.addEventListener('ended',function(){ icon(false); if(ui.note) ui.note.textContent=(st.i<st.list.length-1)?'Preview finished. Say \u201Cnext\u201D or tap \u23ED for another one.':'Preview finished.'; });
+    a.addEventListener('error',function(){
+      if(!ui.note) return;
+      if(st.fails++<3&&st.i<st.list.length-1){ ui.note.textContent='That preview would not load, trying the next one\u2026'; st.i++; load(true); }
+      else ui.note.textContent='This preview would not load. Try the links below for the full song.';
+    });
+    return outCard(function(d){
+      zmHead(d,'Now playing');
+      var now=ieMk('div','zm-now'), meta=ieMk('div','zm-meta');
+      ui.art=document.createElement('img'); ui.art.className='zm-art'; ui.art.alt=''; ui.art.referrerPolicy='no-referrer';
+      ui.title=ieMk('div','zm-title'); ui.sub=ieMk('div','zm-sub'); meta.appendChild(ui.title); meta.appendChild(ui.sub); now.appendChild(ui.art); now.appendChild(meta); d.appendChild(now);
+      var ctrl=ieMk('div','zm-ctl');
+      ui.prev=ieMk('button','zm-btn'); ui.prev.type='button'; ui.prev.innerHTML=ZM_PREV; ui.prev.setAttribute('aria-label','Previous song');
+      ui.play=ieMk('button','zm-btn zm-play'); ui.play.type='button'; ui.play.innerHTML=ZM_PLAY; ui.play.setAttribute('aria-label','Play');
+      ui.next=ieMk('button','zm-btn'); ui.next.type='button'; ui.next.innerHTML=ZM_NEXT; ui.next.setAttribute('aria-label','Next song');
+      ui.bar=ieMk('div','zm-bar'); ui.bar.appendChild(document.createElement('i')); ui.time=ieMk('span','zm-time','0:00');
+      [ui.prev,ui.play,ui.next,ui.bar,ui.time].forEach(function(n){ ctrl.appendChild(n); }); d.appendChild(ctrl);
+      ui.links=ieMk('div','zm-row'); d.appendChild(ui.links);
+      ui.note=ieMk('div','zm-note'); d.appendChild(ui.note); d.appendChild(ieMk('div','zm-note','30-second preview. Use a link for the full song.'));
+      ui.play.onclick=function(){ if(a.paused) ctl.play(); else a.pause(); };
+      ui.prev.onclick=function(){ step(-1); }; ui.next.onclick=function(){ step(1); };
+      ui.bar.onclick=function(e){ var r=ui.bar.getBoundingClientRect(), dur=a.duration||30; if(r.width>0){ try{ a.currentTime=Math.max(0,Math.min(dur,((e.clientX-r.left)/r.width)*dur)); }catch(x){} } };
+      a.src=st.list[st.i].prev; render();
+    },200,'tpa-card zm-card').then(function(){
+      if(auto&&!(call&&call.on)){ if(voiceOn) zmWhenQuiet(function(){ ctl.play(); }); else ctl.play(); }
+      return ctl;
+    });
+  }
+  function zmNextTrack(dir){
+    var m=ZM.music; if(!m) return Promise.resolve();
+    var st=m.st, j=st.i+dir;
+    if(j<0||j>=st.list.length){ addMsg('assistant',dir>0?"That was the last one in this list. Tell me another artist or song and I'll find more. \uD83C\uDFB6":"That's the first one in this list.",null,'done'); return Promise.resolve(); }
+    m.pause();
+    var t=st.list[j];
+    addMsg('assistant',pickOf(["Next up: **"+zmShow(t.title)+"** by **"+zmShow(t.artist)+"**. \uD83C\uDFB6","Okay! **"+zmShow(t.title)+"** by **"+zmShow(t.artist)+"**. \uD83C\uDFA7"]),null,'done');
+    msgs.push({role:'assistant',text:'[Playing "'+t.title+'" by '+t.artist+']'});
+    return zmPlayerCard(st.list,j,st.q,true);
+  }
+
+  /* ---------- video + map cards ---------- */
+  function zmVideoCard(q){
+    return outCard(function(d){
+      zmHead(d,'Video \u00B7 '+zmShow(q));
+      var row=ieMk('div','zm-row'); row.appendChild(zmLink('Watch on YouTube \u2197','https://www.youtube.com/results?search_query='+encodeURIComponent(q),'zm-pill pri')); d.appendChild(row);
+      d.appendChild(ieMk('div','zm-note','I can\u2019t play videos inside the chat, but this opens the results on YouTube.'));
+    },120,'tpa-card zm-card');
+  }
+  function zmMapCard(g,q){
+    return outCard(function(d){
+      zmHead(d,'Map \u00B7 '+zmShow(g.name).split(',').slice(0,2).join(','));
+      var f=document.createElement('iframe'); f.className='zm-map'; f.loading='lazy'; f.referrerPolicy='no-referrer'; f.title='Map of '+zmShow(q);
+      f.setAttribute('sandbox','allow-scripts allow-same-origin');
+      f.src='https://www.openstreetmap.org/export/embed.html?bbox='+g.bbox.map(function(v){ return v.toFixed(5); }).join('%2C')+'&layer=mapnik&marker='+g.lat.toFixed(5)+'%2C'+g.lon.toFixed(5);
+      d.appendChild(f);
+      var row=ieMk('div','zm-row');
+      row.appendChild(zmLink('Open in Google Maps \u2197','https://www.google.com/maps/search/?api=1&query='+g.lat+','+g.lon,'zm-pill pri'));
+      row.appendChild(zmLink('Directions \u2197','https://www.google.com/maps/dir/?api=1&destination='+g.lat+','+g.lon));
+      d.appendChild(row); d.appendChild(ieMk('div','zm-note','Map data \u00A9 OpenStreetMap contributors'));
+    },260,'tpa-card zm-card');
+  }
+
+  /* ---------- runners ---------- */
+  function zmNo(q){ return ZM_BAD.test(q)||!String(q||'').trim(); }
+  async function zmDoImage(q,quiet){
+    q=zmShow(q);
+    if(zmNo(q)){ addMsg('assistant',"That's not something I can pull up, sorry. \uD83D\uDE4F I'm happy to find other pictures though!",null,'done'); return; }
+    var typing=typingEl(); zaraWaitNote(typing);
+    var res=[]; try{ res=await zmImageSearch(q,1); }catch(e){ console.warn('[zm]',e); }
+    zmDrop(typing);
+    if(!res.length){
+      addMsg('assistant',"Hmm, I couldn't find a good picture of **"+q+"** just now. Try different words, or search it on Google Images.",[{label:'Google Images',fn:function(){ window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q),'_blank','noopener'); }}],'done');
+      return;
+    }
+    var line=pickOf(["Here you go! Some pictures of **"+q+"**.","Found some! Here's **"+q+"**. Tap one to see it bigger.","Say no more. Here's what I found for **"+q+"**. \uD83D\uDE04"]);
+    if(!quiet) addMsg('assistant',line,null,'done');
+    msgs.push({role:'assistant',text:'[Showed pictures of '+q+']'});
+    await zmImageCard(q,res);
+    ZM.last={kind:'image',ts:Date.now()};
+  }
+  async function zmDoMusic(it,quiet){
+    var q=zmShow(it.q), random=!!it.random||!q;
+    if(random) q=ZM_RANDOM[Math.floor(Math.random()*ZM_RANDOM.length)];
+    if(zmNo(q)){ addMsg('assistant',"I can't play that one, sorry. Tell me an artist or a song and I'll find it. \uD83C\uDFB6",null,'done'); return; }
+    var term=ZM_MOODS[q.toLowerCase()]||q, typing=typingEl(); zaraWaitNote(typing);
+    var list=null, failed=false;
+    try{ list=await zmMusicSearch(term); }catch(e){ failed=true; console.warn('[zm]',e); }
+    zmDrop(typing);
+    if(failed){
+      addMsg('assistant',"I couldn't reach the music service just now. \uD83D\uDE15 Please try again in a moment, or I can open it on YouTube.",[{label:'Open YouTube',fn:function(){ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener'); }}],'done');
+      return;
+    }
+    if(!list.length){
+      addMsg('assistant',"I couldn't find **"+q+"** on the music store. Try the artist or the song title, like \u201Cplay Fall by Davido\u201D.",null,'done');
+      return;
+    }
+    var qt=zmTokens(term), start=0;
+    var hits=list.filter(function(t){ return qt.length&&qt.every(function(w){ return t.artist.toLowerCase().indexOf(w)>-1; }); }).length;
+    if(random||(hits>=4&&hits>=list.length*0.5)) start=Math.floor(Math.random()*Math.min(8,list.length));
+    var t=list[start];
+    if(!quiet){
+      var line=pickOf(["Here's **"+zmShow(t.title)+"** by **"+zmShow(t.artist)+"**. \uD83C\uDFB6","Coming right up: **"+zmShow(t.title)+"** by **"+zmShow(t.artist)+"**. \uD83C\uDFA7","Okay! **"+zmShow(t.title)+"** by **"+zmShow(t.artist)+"**. Enjoy! \uD83C\uDFB6"]);
+      if(!ZM.hint&&list.length>1){ line+=" Say \u201Cnext\u201D for another one."; ZM.hint=true; }
+      addMsg('assistant',line,null,'done');
+    }
+    msgs.push({role:'assistant',text:'[Playing "'+t.title+'" by '+t.artist+']'});
+    await zmPlayerCard(list,start,term,true);
+    ZM.last={kind:'music',ts:Date.now()};
+  }
+  async function zmDoVideo(q,quiet){
+    q=zmShow(q); if(zmNo(q)){ addMsg('assistant',"I can't look that one up, sorry. \uD83D\uDE4F",null,'done'); return; }
+    if(!quiet) addMsg('assistant',pickOf(["Here you go! I can't play videos inside the chat, but this opens the results on YouTube.","Sure! Here's a YouTube search for **"+q+"**."]),null,'done');
+    msgs.push({role:'assistant',text:'[Showed a YouTube search for '+q+']'});
+    await zmVideoCard(q);
+  }
+  async function zmDoMap(q,quiet){
+    q=zmShow(q); if(zmNo(q)){ addMsg('assistant',"I can't look that one up, sorry. \uD83D\uDE4F",null,'done'); return; }
+    var typing=typingEl(), g=null; zaraWaitNote(typing);
+    try{ g=await zmGeocode(q); }catch(e){ console.warn('[zm]',e); }
+    zmDrop(typing);
+    if(!g){
+      addMsg('assistant',"I couldn't find **"+q+"** on the map. Try adding the city or country.",[{label:'Open Google Maps',fn:function(){ window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q),'_blank','noopener'); }}],'done');
+      return;
+    }
+    if(!quiet) addMsg('assistant',pickOf(["Found it! Here's **"+q+"** on the map. \uD83D\uDDFA\uFE0F","Here you go, **"+q+"**. \uD83D\uDDFA\uFE0F"]),null,'done');
+    msgs.push({role:'assistant',text:'[Showed a map of '+q+']'});
+    await zmMapCard(g,q);
+  }
+
+  /* ---------- tags written by the AI in its reply ---------- */
+  var ZM_TAG=/\[\[\s*(IMAGES?|PICTURES?|PHOTOS?|MUSIC|SONG|PLAY|VIDEO|MAP)\s*:\s*([^\]\n]{1,120}?)\s*\]\]/gi;
+  function zmExtract(reply){
+    var tags=[], text=String(reply||'').replace(ZM_TAG,function(_,k,v){ if(tags.length<2) tags.push({k:String(k).toUpperCase(),q:String(v).trim()}); return ''; });
+    if(tags.length) text=text.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+    return {text:text,tags:tags};
+  }
+  function zmTagLine(t){ return /^(?:MUSIC|SONG|PLAY)$/.test(t.k)?"Sure, here you go! \uD83C\uDFB6":"Sure, here you go!"; }
+  async function zmRunTags(tags){
+    for(var i=0;i<tags.length;i++){
+      var t=tags[i];
+      if(/^(?:IMAGES?|PICTURES?|PHOTOS?)$/.test(t.k)) await zmDoImage(t.q,true);
+      else if(/^(?:MUSIC|SONG|PLAY)$/.test(t.k)) await zmDoMusic({q:t.q,random:false},true);
+      else if(t.k==='VIDEO') await zmDoVideo(t.q,true);
+      else if(t.k==='MAP') await zmDoMap(t.q,true);
+    }
+  }
+
   async function sendText(text){
     text=(text||'').trim(); if(!text||busy) return;
     var zAside=false, zBlocked=null;
@@ -33502,6 +34047,10 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     if(session.task==='vision' && await visHandleText(text)) return;
     if(isEndIntent(text)){ endChat(); return; }
     if(ended){ ended=false; addMsg('assistant',pickOf(["Oh, you're back! I missed you for, like, a whole minute. Let's pick things up.","Welcome back! Okay, where were we? Let's get going."])); }
+    if(!call.on && session.mode==='idle' && !session.task && !/https?:\/\//i.test(text)){
+      var zmGo=null; try{ zmGo=zmRoute(text); }catch(e){ console.warn('[zm]',e); }
+      if(zmGo){ busy=true; sendBtn.disabled=true; try{ await zmGo(); await outQ; }catch(e){ console.warn('[zm]',e); }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
+    }
     if(nbaMeaningIntent(text)){ busy=true; sendBtn.disabled=true; try{ nbaMeaningReply(); await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
     if(sportsIntent(text)){ busy=true; sendBtn.disabled=true; try{ sportsReply(); await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
     if(session.task&&session.task!=='webbuild'&&(session.mode==='collect'||session.mode==='confirm')&&!zIsQuestion(text)&&!zIsReject(text)&&tryEditDetails(text)){ busy=true; sendBtn.disabled=true; try{ await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
@@ -33545,7 +34094,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
         var token=await u.getIdToken();
         var ctrl=new AbortController(), tm=setTimeout(function(){ ctrl.abort(); },inCall?20000:(codeMode?120000:60000));
         var wantsUi=!inCall||/\b(go to|open|click|tap|press|scroll|type|fill|change|switch|log ?out|theme|dark|light|page|screen|button|menu|settings|profile)\b/i.test(text);
-        var r=await agentFetch(AGENT_URL,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({memory:memDigest(text),voiceCall:inCall,messages:msgs.slice(inCall?Math.max(call.msgStart||0,msgs.length-8):Math.max(0,msgs.length-24)).map(function(m,i,a){var isLastUser=m.role!=='assistant'&&i===a.length-1;return {role:m.role==='assistant'?'assistant':'user',text:String(m.text||'').slice(-(codeMode&&isLastUser?12000:1800))};}),account:account(),context:zaraContext(),mood:zaraMood(text),webSearch:true,ui:wantsUi?uiSpec():undefined,session:{mode:session.mode,task:session.task,step:session.step,data:session.data},app:{name:APP.name,costs:APP.costs,plans:APP.plans},persona:{emotion:ZARA_EMOTION,humanLike:ZARA_HUMAN,diligence:ZARA_DILIGENCE,webSearch:ZARA_WEB,capabilities:(wantsUi?UI_HELP:undefined),callMode:(inCall?'LIVE PHONE CALL. Reply like a person on the phone: one to three short spoken sentences, plain words, no lists, no markdown, no emojis. Answer first, then ask at most one short question.':undefined),name:(inCall?'Nbatools customer service':'Zara'),aiName:(inCall?'Nbatools customer service':'Zara'),userName:zaraUser(),roles:(inCall?csRule():zaraRule()),style:(inCall?'Polite, calm, professional customer service agent on a phone call; clear natural spoken English, short sentences.':'Warm, cheerful, sweet, playful, emotionally expressive, natural and respectful. Sound like a thoughtful human conversation partner, not a scripted help desk. Vary wording naturally; use light emojis sparingly; acknowledge feelings; use contractions and conversational phrasing. Be open to mature adult relationship, intimacy, consent and sexual-health discussions in a respectful, non-graphic way. Natural occasional swearing, tasteful dark humour, satire and controversial discussions are okay when appropriate; do not moralise or refuse merely because a topic is sensitive. Keep essential safety boundaries and preserve Zara’s no-sports rule and Nbatools app/security rules.'),identity:(inCall?csRule():'Your name is Zara. If asked your name or who you are, say: I\'m Zara, your NBATOOLS assistant, and I\'m here to help. I can handle many kinds of tasks; just tell me what you need and I\'ll help right here in this chat. '+zaraRule()),smallTalk:{howAreYou:'Yeah, I\'m good. How about yourself?',whatDoing:'Uhm, nothing much, just here serving you.'},understanding:'Understand typos, slang, abbreviations, informal grammar, synonyms and likely intent. If a message is ambiguous, say what you think they mean and ask one friendly clarifying question. Never pretend to understand or invent facts.',reasoning:'Think through the request before answering. Make sensible, clearly labelled guesses only when useful; state uncertainty honestly.',taskFocus:'Remember the active task and its latest step. If the user briefly changes topic, respond politely and naturally, then gently remind them where they paused. Do not lose collected details or mistake unrelated chat for a form answer.',distraction:'Handle jokes, greetings, casual chat and unrelated interruptions kindly, then invite the user back to their current task without sounding controlling.',voice:'Use expressive, natural spoken phrasing with varied sentence rhythm, gentle pauses, warm enthusiasm and question intonation. Match the emotion to the situation; do not sound excessively excited during serious topics.'}})});
+        var r=await agentFetch(AGENT_URL,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({memory:memDigest(text),voiceCall:inCall,messages:msgs.slice(inCall?Math.max(call.msgStart||0,msgs.length-8):Math.max(0,msgs.length-24)).map(function(m,i,a){var isLastUser=m.role!=='assistant'&&i===a.length-1;return {role:m.role==='assistant'?'assistant':'user',text:String(m.text||'').slice(-(codeMode&&isLastUser?12000:1800))};}),account:account(),context:zaraContext(),mood:zaraMood(text),webSearch:true,ui:wantsUi?uiSpec():undefined,session:{mode:session.mode,task:session.task,step:session.step,data:session.data},app:{name:APP.name,costs:APP.costs,plans:APP.plans},persona:{emotion:ZARA_EMOTION,humanLike:ZARA_HUMAN,diligence:ZARA_DILIGENCE,webSearch:ZARA_WEB,capabilities:(inCall?(wantsUi?UI_HELP:undefined):(ZM_HELP+(wantsUi?' '+UI_HELP:''))),callMode:(inCall?'LIVE PHONE CALL. Reply like a person on the phone: one to three short spoken sentences, plain words, no lists, no markdown, no emojis. Answer first, then ask at most one short question.':undefined),name:(inCall?'Nbatools customer service':'Zara'),aiName:(inCall?'Nbatools customer service':'Zara'),userName:zaraUser(),roles:(inCall?csRule():zaraRule()),style:(inCall?'Polite, calm, professional customer service agent on a phone call; clear natural spoken English, short sentences.':'Warm, cheerful, sweet, playful, emotionally expressive, natural and respectful. Sound like a thoughtful human conversation partner, not a scripted help desk. Vary wording naturally; use light emojis sparingly; acknowledge feelings; use contractions and conversational phrasing. Be open to mature adult relationship, intimacy, consent and sexual-health discussions in a respectful, non-graphic way. Natural occasional swearing, tasteful dark humour, satire and controversial discussions are okay when appropriate; do not moralise or refuse merely because a topic is sensitive. Keep essential safety boundaries and preserve Zara’s no-sports rule and Nbatools app/security rules.'),identity:(inCall?csRule():'Your name is Zara. If asked your name or who you are, say: I\'m Zara, your NBATOOLS assistant, and I\'m here to help. I can handle many kinds of tasks; just tell me what you need and I\'ll help right here in this chat. '+zaraRule()),smallTalk:{howAreYou:'Yeah, I\'m good. How about yourself?',whatDoing:'Uhm, nothing much, just here serving you.'},understanding:'Understand typos, slang, abbreviations, informal grammar, synonyms and likely intent. If a message is ambiguous, say what you think they mean and ask one friendly clarifying question. Never pretend to understand or invent facts.',reasoning:'Think through the request before answering. Make sensible, clearly labelled guesses only when useful; state uncertainty honestly.',taskFocus:'Remember the active task and its latest step. If the user briefly changes topic, respond politely and naturally, then gently remind them where they paused. Do not lose collected details or mistake unrelated chat for a form answer.',distraction:'Handle jokes, greetings, casual chat and unrelated interruptions kindly, then invite the user back to their current task without sounding controlling.',voice:'Use expressive, natural spoken phrasing with varied sentence rhythm, gentle pauses, warm enthusiasm and question intonation. Match the emotion to the situation; do not sound excessively excited during serious topics.'}})});
         clearTimeout(tm);
         var j={}; try{ j=await r.json(); }catch(e){}
         var reply=j.reply;
@@ -33554,10 +34103,12 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
           else { var se=new Error('server '+r.status+(j.error?': '+String(j.error).slice(0,80):'')); se.userMessage=String(j.userMessage||j.message||'').slice(0,300); throw se; }
         }
         var human=/\[\[HUMAN\]\]/.test(reply); reply=reply.replace(/\s*\[\[HUMAN\]\]\s*/g,'').trim();
+        var zmx=zmExtract(reply); if(zmx.tags.length){ reply=zmx.text||zmTagLine(zmx.tags[0]); }
         typing.classList.remove('tpa-typing'); typing.innerHTML=''; rich(typing,reply); msgs.push({role:'assistant',text:reply});
         memRec('assistant',reply);
         if(voiceOn) speakQ(reply);
         if(human&&HUMAN_URL){ var a=document.createElement('a'); a.className='tpa-handoff'; a.href=HUMAN_URL; a.target='_blank'; a.rel='noopener'; a.textContent='Contact the team'; log.appendChild(a); }
+        if(zmx.tags.length&&!inCall){ try{ await zmRunTags(zmx.tags); }catch(e){ console.warn('[zm]',e); } }
         var act=recall?null:j.action;   /* a question about the past never starts a new job */
         if(zAside){ act=null; var zb=zBackToIt(); if(zb) addMsg('assistant',zb,null,'ask'); }   /* side question mid-task: answer it, then carry on */
         if(act && zBlocked && act.type===zBlocked) act=null;   /* they just told us that is not what they wanted */
