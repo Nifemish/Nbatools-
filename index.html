@@ -29274,17 +29274,49 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
   /* ---------- NLU helpers ---------- */
   function norm(s){ return String(s||'').toLowerCase().replace(/[^\w\s+.%×xX]/g,' ').replace(/\s+/g,' ').trim(); }
   function isSkip(t){ return /^(skip|none|n\/a|na|no|any|default|pass|next|ok|okay|continue|done)$/i.test(String(t||'').trim()); }
-  function detectTask(text){
+  /* ---- Intent detection (v2) ----
+     A task only starts when the person clearly asks for one ("create a shipment", "book a flight").
+     Words like send / receive / package / ticket on their own are NOT enough: "send him a thank-you
+     message" is a writing request, "how do I track a package?" is a question. Anything unclear goes
+     to Zara's AI, which can still start a task through its action when that is really what they want. */
+  var Z_MSG_CTX=/\b(message|messages|msg|text|texts|sms|email|emails|e mail|mail|note|reply|response|letter|appreciation|thank you|thanks|greeting|greetings|wish|wishes|compliment|compliments|feedback|review|caption|post|poem|quote|money|payment|funds|cash|invite|invitation|link|picture|photo|pic|video|file|voice note|dm|announcement|apology|congrats|congratulations|speech|story|bio|prayer|joke)\b/;
+  var Z_WRITE_VERB=/\b(write|draft|compose|craft|send|reply|respond|tell|say|thank|appreciate|reword|rephrase|word|phrase|translate|polish|improve)\b/;
+  var Z_DO_VERB=/\b(create|make|new|start|book|generate|issue|register|prepare|set ?up|build|design|produce|print|get me|i want|i d like|id like|i would like|i need|help me|can you|could you|would you|please|let s|lets|wanna|want to|need to|i wan|abeg|oya)\b/;
+  function zQuestionAbout(t){ return /^(what|whats|what s|why|how|who|where|when|which|is|are|does|do|did|should|explain|tell me about|meaning of)\b/.test(t) && !/\b(create|make|book|generate|start|issue|set ?up)\b/.test(t); }
+  function zShort(t){ return t.split(' ').length<=4; }
+  function weakTask(text){
     var t=norm(text);
-    if(/\b(buy credit|top ?up|purchase credit|get credit|wallet|subscription|starter|plus plan|pro plan|business plan)\b/.test(t) || /\bcredits?\b/.test(t) && /\b(buy|purchase|need|want|add|top)\b/.test(t)) return 'credits';
-    if(/\bweb ?build\b/.test(t) || (/\b(build|create|make|generate)\b/.test(t) && /\b(web ?app|web application|website|banking app|investment platform|broker website)\b/.test(t))) return 'webbuild';
-    if(/\b(ship|shipment|package|parcel|send|courier|logistics)\b/.test(t)) return 'shipment';
-    if(/\b(flight|ticket|airline|boarding|plane)\b/.test(t)) return 'flight';
-    if(/\b(invoice|cash memo|bill|billing document|generate invoice|create invoice|new invoice)\b/.test(t)) return 'invoice';
-    if(/\b(receipt)\b/.test(t)) return 'receipt';
-    if(/\b(id card|identity|driver.?s? license|licence|military id|ssn|social security|citizenship|pr card|card holder|mockup)\b/.test(t)) return 'id';
-    if(/\b(track|tracking number|where is my)\b/.test(t)) return 'track';
-    if(/\b(help|what can you|how do you|features|about (the )?app)\b/.test(t)) return 'help';
+    if(/\b(shipment|shipments|parcel|parcels|package|packages|courier|waybill|consignment|cargo|freight)\b/.test(t)) return 'shipment';
+    if(/\b(flight|flights|plane ticket|air ticket|airline|boarding pass)\b/.test(t)) return 'flight';
+    if(/\binvoices?\b/.test(t)) return 'invoice';
+    if(/\breceipts?\b/.test(t)) return 'receipt';
+    if(/\b(id card|identity card|driver s license|drivers license|driver license|driver s licence|licence|license|military id|ssn|social security|citizenship|pr card)\b/.test(t)) return 'id';
+    return null;
+  }
+  function detectTask(text){
+    var t=norm(text); if(!t) return null;
+    var short=zShort(t), doIt=Z_DO_VERB.test(t), asks=zQuestionAbout(t);
+    /* a writing / messaging request is never a task, even if it mentions a package or a ticket */
+    var writing=Z_MSG_CTX.test(t) && Z_WRITE_VERB.test(t);
+    /* credits: buying, not checking a balance */
+    if(!/\b(balance|how many|left|remaining|history|used|spent|check)\b/.test(t) &&
+       (/\b(buy credits?|top ?up|purchase credits?|get (more )?credits|subscription|starter plan|plus plan|pro plan|business plan)\b/.test(t) || (/\bcredits?\b/.test(t) && /\b(buy|purchase|need more|want more|add|top)\b/.test(t)))) return 'credits';
+    if(/\bweb ?build\b/.test(t) || (/\b(build|create|make|generate)\b/.test(t) && /\b(web ?app|web application|website|banking app|investment platform|broker website)\b/.test(t) && !writing)) return 'webbuild';
+    if(writing) return null;
+    if(/\b(track|tracking)\b/.test(t) && /\b(shipment|package|parcel|order|number|code|delivery|my)\b/.test(t) && !/\b(create|make|new)\b/.test(t)) return 'track';
+    if(/\bwhere is my (package|parcel|shipment|order|delivery|stuff|item)\b/.test(t)) return 'track';
+    if(asks){ return /\b(help|what can you|how do you work|features|about (the )?app)\b/.test(t)?'help':null; }
+    /* shipment */
+    if(/\b(ship|send|post|mail) (a|an|my|this|the|some|these|those|his|her|their|our) (package|parcel|box|boxes|goods|cargo|item|items|consignment)\b/.test(t)) return 'shipment';
+    if(/\b(shipment|parcel|courier|waybill|consignment|cargo|freight)\b/.test(t) && (doIt||short)) return 'shipment';
+    if(/\bship\b/.test(t) && doIt && !/\b(relationship|friendship|membership|ownership|partnership|internship|worship|leadership|championship|scholarship|citizenship)\b/.test(t)) return 'shipment';
+    if(/\bpackages?\b/.test(t) && /\b(create|make|new|book|ship|register|generate)\b/.test(t)) return 'shipment';
+    /* flight (a bare "ticket" could be a support ticket or a movie, so it is not enough) */
+    if(/\b(flight|flights|plane ticket|air ticket|airline ticket|flight ticket|boarding pass|e ticket|eticket)\b/.test(t) && (doIt||short||/\b(book|reserve|buy|get|fly)\b/.test(t))) return 'flight';
+    if(/\binvoices?\b|\bcash memo\b/.test(t) && (doIt||short||/\b(send|bill|draft)\b/.test(t))) return 'invoice';
+    if(/\breceipts?\b/.test(t) && (doIt||short) && !/\b(upload|uploaded|paid|payment receipt|my receipt|sent)\b/.test(t)) return 'receipt';
+    if(/\b(id card|identity card|driver s license|drivers license|driver license|driver s licence|drivers licence|military id|ssn card|social security card|citizenship card|pr card|card holder|id mockup)\b/.test(t) && (doIt||short)) return 'id';
+    if(/\b(help|what can you do|how do you work|features)\b/.test(t) && short) return 'help';
     return null;
   }
   function detectIdKind(text){
@@ -29479,6 +29511,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     session.task=task;
     session.step=0;
     session.data={};
+    session.seed=String(seedText||'');
     if(task==='id' && seedData && typeof seedData==='object'){
       var allowedIdSeed=['kind','country','state','firstName','lastName','dob','address','city','zip','sex','height','eyes','issueDate','expDate'];
       allowedIdSeed.forEach(function(k){ if(seedData[k]!=null && String(seedData[k]).trim()) session.data[k]=String(seedData[k]).trim(); });
@@ -29520,15 +29553,15 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     if(task==='shipment'){
       var m=String(seedText||'').match(/from\s+(.+?)\s+to\s+(.+)/i);
       if(m){ session.data.origin=m[1].trim(); session.data.dest=m[2].trim(); }
-      addMsg('assistant',"Ooh, a shipment, let's do this! I'll ask a few easy questions, one at a time, and then I'll create the shipment for you right here in the chat and show you the tracking number. No forms to open, no pressure at all.");
+      addMsg('assistant',pickOf(["Ooh, a shipment, let's do this! I'll ask a few quick questions, one at a time, then create it right here and give you the tracking number.","A new shipment coming right up! 📦 A few quick questions and you'll have a tracking number in no time.","Let's get this package moving! I'll keep it short: a few questions, then your shipment and tracking number appear right here."])+'\n\nNot what you meant? Just say **cancel** anytime.');
     } else if(task==='flight'){
       var m2=String(seedText||'').match(/from\s+(.+?)\s+to\s+(.+)/i);
       if(m2){ session.data.from=m2[1].trim(); session.data.to=m2[2].trim(); }
-      addMsg('assistant',"Ooh, somebody's going on a trip, I love it! I'll ask a few easy questions, and then I'll book the ticket for you right here in the chat and show you the result.");
+      addMsg('assistant',pickOf(["Ooh, somebody's going on a trip, I love it! ✈️ A few quick questions and I'll have the ticket ready right here.","Flight ticket? Let's do it! I'll ask a few easy things, then show you the ticket right in the chat."])+'\n\nNot what you meant? Just say **cancel** anytime.');
     } else if(task==='invoice'){
-      addMsg('assistant',"Awesome! Let's generate a professional invoice. I'll ask a few quick questions about the business, client and items, let you pick from 5 realistic templates, and create the invoice right here in chat with PNG/JPG download.");
+      addMsg('assistant',"Awesome, let's make a professional invoice! A few quick questions about the business, the client and the items, then you pick from 5 templates and I create it right here with a PNG/JPG download."+'\n\nNot what you meant? Just say **cancel** anytime.');
     } else if(task==='receipt'){
-      addMsg('assistant',"Absolutely, let's make a lovely receipt! I'll ask a few easy things about the business, the customer and what was bought, and then I'll generate the receipt for you right here in the chat.");
+      addMsg('assistant',pickOf(["Absolutely, let's make a lovely receipt! 🧾 A few easy questions about the business, the customer and what was bought, then it's ready right here.","Receipt time! I'll ask a few quick things and generate it for you right in the chat."])+'\n\nNot what you meant? Just say **cancel** anytime.');
     } else if(task==='webbuild'){
       try{ var wsd=wbSeed(seedText); Object.keys(wsd).forEach(function(k){ session.data[k]=wsd[k]; }); }catch(_e){}
       addMsg('assistant',"Love it, let's build your web app! I'll ask a few quick questions, one at a time: the type of app, its name and, for banking and investment websites, details like the currency, starting balance and colours. Then I'll generate it, show you a **watermarked preview**, and put the original file in your **cart** for **₦30,000**. After your payment is approved, the download unlocks.");
@@ -29575,7 +29608,8 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     var s=steps[session.step];
     if(!s){ session.mode='confirm'; summarizeAndConfirm(); return; }
     var val=String(text||'').trim();
-    var detour=smallTalkReply(val);
+    if(session.zUse && /^(yes|yeah|yep|yup|sure|correct|right|use it|ok|okay)\b/i.test(val)){ val=session.zUse; session.zUse=null; }
+    var detour=(val.split(/\s+/).length<=6)?smallTalkReply(val):'';
     if(detour){
       addMsg('assistant',detour+(activeTaskNudge()?'\\n\\n'+activeTaskNudge():''));
       return;
@@ -29587,6 +29621,9 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
 
     if(session.task==='webbuild' && s.key==='extra' && session.data.type!=='custom' && isSkip(val)){
       session.data.extra=''; session.step++; session.ack=pickSkip(); askCurrent(); return;
+    }
+    if(s.key && Z_SHORT_KEYS.test(s.key) && !Z_EMAIL_KEYS.test(s.key)){
+      val=val.replace(/^(?:(?:my|his|her|their|the|our) (?:full |first |last )?name(?: is|:)?|(?:it['’ ]?s|it is|that['’ ]?s|that is)|(?:the )?(?:sender|recipient|receiver|passenger|customer|client|business|company|product|item|airline)(?: name)?(?: is|:)|(?:call|put) (?:him|her|them|it)(?: as)?|name(?: is|:))\s+/i,'').replace(/[.!]+$/,'').trim()||val;
     }
     if(isSkip(val)){
       if(!s.optional){ addMsg('assistant',"Sorry, I do need this one before we can move on. "+s.q); return; }
@@ -29600,7 +29637,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     // task-specific normalization
     if(session.task==='shipment'){
       if(s.key==='weight'){
-        var n=parseFloat(val.replace(/,/g,''));
+        var wm=val.replace(/,/g,'').match(/\d+(?:\.\d+)?/), n=wm?parseFloat(wm[0]):NaN;
         if(isNaN(n)||n<=0){ addMsg('assistant',"Hmm, I couldn't read that as a number. Could you give me the weight in kg, like **2.5**?"); return; }
         session.data.weight=String(n);
       } else if(s.key==='qty'){
@@ -31282,6 +31319,116 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
       return pickOf(["Hello! 😊 Lovely to see you. What are we working on?","Hi there! I'm right here and ready when you are.","Hello again! What's the plan today?"]);
     return "";
   }
+  /* ---- While Zara is collecting details she listens first, then files the answer ----
+     Questions get answered (by the AI when it is reachable), "cancel" / "that's not what I meant" really
+     stop the task, switching to another task is offered, and obviously wrong answers (a sentence where a
+     name belongs, letters where a phone number belongs) are checked before they are saved. */
+  var Z_TASK_NAME={shipment:'shipment',flight:'flight ticket',invoice:'invoice',receipt:'receipt',id:'ID mockup',webbuild:'web app',credits:'credit purchase'};
+  var Z_FREE_KEYS=/^(desc|notes|extra|items|businessAddress|address|photo)$/;
+  var Z_SHORT_KEYS=/^(senderName|recipientName|passenger|customerName|businessName|appName|firstName|lastName|userName|airline|flightNo|product|category|pkgType|status|cabin|invoiceNumber|receiptNumber|receiptTitle|qty|weight|value|currency|taxRate|discountRate|sex|eyes|hair|height|origin|dest|from|to|city|state|zip|country|plan|type|theme|tagline|paymentMethod)$/;
+  var Z_PHONE_KEYS=/^(senderPhone|recipientPhone|phone)$/;
+  var Z_EMAIL_KEYS=/^(senderEmail|recipientEmail|email|adminEmail)$/;
+  var Z_EXAMPLES={senderName:'Ada Okafor',recipientName:'James Carter',passenger:'Grace Bello',customerName:'Tunde Adeyemi',businessName:'Bright Mart',origin:'Lagos, Nigeria',dest:'London, UK',product:'Laptop',weight:'2.5',senderPhone:'+234 803 123 4567',recipientPhone:'+44 7400 123456',phone:'+234 803 123 4567',from:'Lagos',to:'Dubai',date:'20 Dec',airline:'Emirates',appName:'Nova Bank'};
+  function zLabel(key){ try{ var set=editSet(); if(set){ var l=editLabel(set,key); if(l&&l!==key) return l; } }catch(e){} return String(key||'detail').replace(/([A-Z])/g,' $1').toLowerCase(); }
+  function zIsQuestion(v){
+    var s=String(v||'').trim(), l=norm(s);
+    if(/\?\s*$/.test(s)) return true;
+    return /^(what|whats|what s|why|how|when|where|who|whom|whose|which|wait what|huh|sorry what|pardon|explain|tell me|meaning|is it|is this|is that|are you|are they|do i|do you|does it|does this|did you|can i|can you|could you|could i|would you|should i|will you|will it|may i|am i|what if|what about|why do|why does|why should|why are)\b/.test(l);
+  }
+  function zChatty(v){
+    var l=norm(v), w=l?l.split(' ').length:0;
+    return w>7 || /\b(i|im|i m|ive|i ve|ill|i ll|you|your|youre|you re|we|please|want|wanna|need|dont|don t|cant|can t|didnt|didn t|why|how|meant|mean|help|confused|understand|annoying|wrong|already|told|again|instead|actually|seriously|abeg|biko|oya|lol|lmao)\b/.test(l);
+  }
+  function zIsCancel(v){ return /^(?:(?:no+|nope|nah|ok(?:ay)?|please|pls|just|zara)[\s,!.]*)*(?:cancel|stop|quit|exit|abort|end (?:it|this|that)|never ?mind|nvm|forget (?:it|this|that|about it)|start over|restart|scrap (?:it|that|this)|leave it)\b/.test(norm(v)); }
+  function zIsReject(v){
+    var l=norm(v);
+    return /\b(?:i (?:do not|don ?t|didn ?t|did not|never) (?:want|need|ask|asked|mean|meant|say|said)|not (?:a |trying to (?:make|create) (?:a )?)?(?:shipment|flight|receipt|invoice|id|package)|(?:that|this|it) ?s not what i|(?:that|this|it) is not what i|you (?:got|get|are getting|re getting) (?:it|me|this) wrong|you misunderstood|you misread|misunderstand|wrong (?:thing|task|one|idea)|i (?:meant|mean) (?:something|that|a |an )|no,? i (?:meant|mean|said|asked|want|was asking)|why (?:are you|is this|did you) (?:asking|creating|making|starting)|who said (?:anything|i)|i was (?:just )?(?:asking|talking about))\b/.test(l);
+  }
+  function zBackToIt(){
+    var steps=currentSteps(), step=steps[session.step];
+    if(session.mode==='collect' && step) return pickOf(["Okay, back to our "+(Z_TASK_NAME[session.task]||'task')+"! ","Right, where were we? ","Now, picking up where we left off: "])+step.q;
+    if(session.mode==='confirm') return "Whenever you're ready, say **yes** to go ahead, or **start over** to change things.";
+    return '';
+  }
+  function zCancelTask(){ var t=session.task; session={mode:'idle',task:null,step:0,data:{},idKind:null,sub:null}; return t; }
+  function zFieldHelp(step,v){
+    var l=norm(v), lab=zLabel(step.key), ex=Z_EXAMPLES[step.key];
+    if(/\b(why|what for|do i have to|must i|is (?:this|it|that) (?:required|necessary|compulsory|needed|optional)|can i skip|can we skip|skip this|need (?:this|that|it))\b/.test(l))
+      return step.optional
+        ? "Good question! The "+lab+" is totally optional, it just makes the "+(Z_TASK_NAME[session.task]||'record')+" look more complete. Say **skip** and we'll move on."
+        : "Fair question! I need the "+lab+" so the "+(Z_TASK_NAME[session.task]||'record')+" comes out complete and realistic. Any value you like works"+(ex?", for example **"+ex+"**":'')+".";
+    if(/\b(example|like what|what format|which format|what kind|what should i (?:put|write|say|type|enter)|what do you mean|meaning|what is (?:that|this|a|an)|i don ?t understand|confus)\b/.test(l))
+      return "Sorry, I should have been clearer! I'm asking for the **"+lab+"**."+(ex?" Something like **"+ex+"** is perfect.":'')+(step.optional?" You can also say **skip**.":'');
+    return '';
+  }
+  /* returns true when handled here, {agent:true} to let the AI answer a question mid-task,
+     {forward:true,blocked:task} when the task was cancelled and the AI should handle the original message */
+  function zaraInterrupt(text){
+    if(!session.task || (session.mode!=='collect' && session.mode!=='confirm')) return false;
+    var raw=String(text||'').trim(); if(!raw) return false;
+    var steps=currentSteps(), step=steps[session.step], key=step&&step.key, name=Z_TASK_NAME[session.task]||'task';
+    if(session.zPending){ /* answer to a "did you mean it as the name?" check */
+      var zp=session.zPending; session.zPending=null;
+      if(/^(yes|yeah|yep|yup|sure|correct|right|use it|ok|okay)\b/i.test(raw)){ session.zUse=zp; return false; }
+      if(/^(no|nope|nah|not really|let me|retype|wait|hold on|sorry)\b/i.test(raw) && raw.split(/\s+/).length<=5){ var pl=zLabel(key); addMsg('assistant',pickOf(["Sure thing! What's the "+pl+"?","No problem, go ahead. What's the "+pl+"?"])+(Z_EXAMPLES[key]?" For example **"+Z_EXAMPLES[key]+"**.":''),null,'ask'); return true; }
+    }
+    if(zIsReject(raw)){
+      var was=zCancelTask();
+      addMsg('assistant',pickOf(["Oops, my bad! I jumped ahead of myself there. 🙈 I've dropped the "+(Z_TASK_NAME[was]||'task')+", nothing was created.","Ah, sorry about that, I got a little too excited! 😅 The "+(Z_TASK_NAME[was]||'task')+" is cancelled."]));
+      if(AGENT_URL) return {forward:true,blocked:was};
+      addMsg('assistant',"So, tell me again what you had in mind? I'm all ears.",null,'ask'); showChips(); return true;
+    }
+    if(zIsCancel(raw)){
+      var rest=raw.replace(/^[\s\S]*?\b(cancel|stop|quit|exit|abort|never ?mind|nvm|forget (it|this|that|about it)|start over|restart|scrap (it|that|this)|leave it)\b[\s,.!-]*/i,'').replace(/^(and|but|i want to|i want|let s|lets)\s+/i,'').trim();
+      var was2=zCancelTask();
+      addMsg('assistant',pickOf(["No problem at all, the "+(Z_TASK_NAME[was2]||'task')+" is cancelled and nothing was created.","Done, I've cancelled the "+(Z_TASK_NAME[was2]||'task')+". Nothing was saved."]));
+      var nt=rest&&detectTask(rest);
+      if(nt && /^(shipment|flight|receipt|invoice|id|webbuild|credits)$/.test(nt)){ startTask(nt,rest); return true; }
+      if(rest && rest.split(/\s+/).length>=3 && AGENT_URL) return {forward:true,blocked:was2};
+      addMsg('assistant',"What would you like to do instead?",null,'ask'); showChips(); return true;
+    }
+    var other=detectTask(raw);
+    if(other && other!==session.task && /^(shipment|flight|receipt|invoice|id|webbuild|credits)$/.test(other) && Z_DO_VERB.test(norm(raw))){
+      var cur=session.task;
+      addMsg('assistant',"Sounds like you'd like a **"+(Z_TASK_NAME[other]||other)+"** instead. Should I switch? We haven't finished the "+(Z_TASK_NAME[cur]||'current one')+" yet.",[
+        {label:'Switch to '+(Z_TASK_NAME[other]||other),fn:function(){ zCancelTask(); startTask(other,raw); }},
+        {label:'Keep going',secondary:true,fn:function(){ if(session.task===cur) askCurrent(); }}
+      ],'ask');
+      return true;
+    }
+    var free=key&&Z_FREE_KEYS.test(key);
+    if(!free && zIsQuestion(raw)){
+      var fh=step&&session.mode==='collect'?zFieldHelp(step,raw):'';
+      if(fh){ addMsg('assistant',fh,null,'ask'); return true; }
+      if(AGENT_URL) return {agent:true};
+      addMsg('assistant',"Good question! I can't look that up right this second, but I'm still right here with you.\n\n"+zBackToIt(),null,'ask'); return true;
+    }
+    if(session.mode!=='collect' || !step || session.zUse===raw) { session.zUse=null; return false; }
+    if(Z_PHONE_KEYS.test(key) && !isSkip(raw)){
+      var digits=raw.replace(/\D/g,'');
+      if(digits.length<6 || /[a-z]{3,}/i.test(raw.replace(/\b(ext|x)\b/ig,''))){
+        if(zChatty(raw) && AGENT_URL) return {agent:true};
+        addMsg('assistant',"Hmm, that doesn't look like a phone number to me. Could you type it with digits, like **"+(Z_EXAMPLES[key]||'+234 803 123 4567')+"**?"+(step.optional?" Or say **skip**.":''),null,'ask'); return true;
+      }
+    }
+    if(Z_EMAIL_KEYS.test(key) && !isSkip(raw) && !validEmail(raw)){
+      if(zChatty(raw) && AGENT_URL) return {agent:true};
+      addMsg('assistant',"That doesn't look quite like an email address. Something like **name@example.com** works."+(step.optional?" Or say **skip** if there isn't one.":''),null,'ask'); return true;
+    }
+    if(/^(weight|qty|value|taxRate|discountRate|height)$/.test(key) && /\d/.test(raw)) return false;
+    if(Z_SHORT_KEYS.test(key) && !isSkip(raw) && zChatty(raw)){
+      if(AGENT_URL && /\b(why|how|what|help|confused|understand|meant|mean)\b/.test(norm(raw))) return {agent:true};
+      session.zPending=raw;
+      var lab=zLabel(key);
+      addMsg('assistant',"Hmm, that sounds more like a comment than a "+lab+". 😊 Do you want me to use “"+raw.slice(0,60)+(raw.length>60?'…':'')+"” as the "+lab+"?",[
+        {label:'Yes, use it',fn:function(){ if(busy) return; sendText('yes'); }},
+        {label:'No, let me retype',secondary:true,fn:function(){ session.zPending=null; addMsg('assistant',"Sure! What's the "+lab+"?"+(Z_EXAMPLES[key]?" For example **"+Z_EXAMPLES[key]+"**.":''),null,'ask'); }},
+        {label:'Cancel '+name,secondary:true,fn:function(){ if(busy) return; sendText('cancel'); }}
+      ],'ask');
+      return true;
+    }
+    return false;
+  }
   function activeTaskNudge(){
     var steps=currentSteps(), step=steps[session.step];
     if(session.mode==='collect' && step)
@@ -31300,12 +31447,12 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     if(session.mode==='pay'){ handlePayChat(t); return; }
     if(session.mode==='collect'){ handleCollect(t); return; }
     if(session.mode==='confirm'){
-      if(/\b(yes|ok|okay|sure|confirm|open|go|do it|proceed|create|fill)\b/.test(low)){ executeTask(); return; }
-      if(/\b(no|cancel|stop|restart|start over)\b/.test(low)){
+      if(/\b(no|nope|cancel|stop|restart|start over|don ?t|do not|wait)\b/.test(low)){
         session={mode:'idle',task:null,step:0,data:{},idKind:null,sub:null};
         addMsg('assistant',"No worries, scrapped it! What would you like to do next?", null, 'ask'); showChips(); return;
       }
-      addMsg('assistant',"Just say **yes** and I'll open it up for you, or say **start over** if you'd like to redo it.", null, 'confirm');
+      if(/^(?:yes|yeah|yep|yup|ok|okay|sure|confirm|go|go ahead|do it|proceed|create it|create|fill|send|perfect|correct|looks good|all good|that s right|thats right)\b/.test(low) && !zIsQuestion(t)){ executeTask(); return; }
+      addMsg('assistant',"Just say **yes** and I'll go ahead, or **start over** if you'd like to redo it. You can also say something like **change the name to Ada**.", null, 'confirm');
       return;
     }
 
@@ -31327,6 +31474,14 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
       var hr=new Date().getHours(), tod=hr<12?'Good morning':(hr<18?'Good afternoon':'Good evening');
       addMsg('assistant', pickOf([tod+"! It's lovely to see you. What are we creating today?","Hello! I'm glad you stopped by. What can I help you with today?","Hi! Perfect timing. What shall we work on?"]));
       showChips();
+      return;
+    }
+    var maybe=!task&&weakTask(t);
+    if(maybe){
+      addMsg('assistant',"Just checking so I don't get ahead of myself: would you like me to create a **"+(Z_TASK_NAME[maybe]||maybe)+"**, or were you asking about something else?",[
+        {label:'Yes, create a '+(Z_TASK_NAME[maybe]||maybe),fn:function(){ if(busy) return; startTask(maybe,''); }},
+        {label:'Something else',secondary:true,fn:function(){ addMsg('assistant',"Got it! Tell me a bit more and I'll do my best.",null,'ask'); }}
+      ],'ask');
       return;
     }
     if(task==='help'){
@@ -32997,14 +33152,346 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     try{ showChips(); }catch(e){}
   }
   function zaraCodingIntent(text){return /\b(code|coding|program(?:ming)?|debug(?:ging)?|refactor|compile|syntax|script|html|css|javascript|typescript|python|java|kotlin|swift|dart|flutter|react|next\.?js|node\.?js|php|ruby|golang|rust|sql|firebase|cloudflare|worker|api|sdk|json|regex|bash|shell|terminal|git|github|website|web ?app|frontend|backend|full[- ]stack|function|class|component|algorithm|database|query|bug|error|build an app|make an app|write an app)\b/i.test(String(text||''));}
+  /* =====================================================================================
+     ZARA ADMIN MODE: only for the real admin account (isBoss() = the signed-in Firebase
+     account whose email is TP_ADMIN_EMAIL). She can look up any user (old or new), give a
+     full review of their account, and draft + send them a personal or general message.
+     Regular users never reach any of this, and she refuses to discuss other users with them.
+     ===================================================================================== */
+  var ZA={users:null, at:0, last:null, draft:null, pick:null};
+  var ZA_CATS=['shipments','flights','receipts','invoices','ids'];
+  var ZA_NAMES={shipments:'shipments',flights:'flight tickets',receipts:'receipts',invoices:'invoices',ids:'ID mockups'};
+  function zaDb(){ try{ return (typeof firebaseDb!=='undefined'&&firebaseDb)||null; }catch(e){ return null; } }
+  function zaMs(v){ return v&&typeof v.toMillis==='function'?v.toMillis():(Number(v)||0); }
+  function zaAgo(ms){
+    if(!ms) return 'unknown';
+    var d=Math.floor((Date.now()-ms)/86400000);
+    if(d<=0){ var hr=Math.floor((Date.now()-ms)/3600000); return hr<=0?'just now':hr+' hr ago'; }
+    if(d===1) return 'yesterday'; if(d<30) return d+' days ago';
+    var m=Math.floor(d/30); return m<12?(m+(m===1?' month':' months')+' ago'):(Math.floor(m/12)+'+ yr ago');
+  }
+  function zaDate(ms){ try{ return ms?new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'unknown'; }catch(e){ return 'unknown'; } }
+  function zaFirst(u){ return String((u&&(u.name||u.email))||'there').trim().split(/[\s@]/)[0].replace(/^./,function(c){return c.toUpperCase();}); }
+  function zaWho(u){ return (u.name?'**'+u.name+'**':'**'+u.email+'**')+(u.name&&u.email?' ('+u.email+')':''); }
+  function zaNgn(n){ try{ return '₦'+Number(n||0).toLocaleString(); }catch(e){ return '₦'+n; } }
+
+  /* every account we know about: registered profiles plus older accounts that only have a wallet */
+  async function zaUsers(force){
+    if(!force && ZA.users && Date.now()-ZA.at<120000) return ZA.users;
+    var db=zaDb(); if(!db) throw new Error('nodb');
+    var map={}, list=[];
+    function add(x){ var k=x.uid||x.email; if(!k) return; var o=map[k]; if(!o){ o=map[k]={uid:x.uid||'',email:'',name:'',phone:'',createdAt:0,lastLoginAt:0}; list.push(o); }
+      ['uid','email','name','phone'].forEach(function(f){ if(!o[f]&&x[f]) o[f]=x[f]; }); o.createdAt=o.createdAt||x.createdAt||0; o.lastLoginAt=Math.max(o.lastLoginAt||0,x.lastLoginAt||0); if(x.balance!=null) o.balance=x.balance; }
+    var res=await Promise.all([
+      db.collection('trackportUsers').limit(2000).get().catch(function(e){ return {err:e}; }),
+      db.collection('wallets').limit(2000).get().catch(function(){ return null; })
+    ]);
+    if(res[0]&&res[0].err) throw res[0].err;
+    res[0].forEach(function(d){ var x=d.data()||{}; add({uid:x.uid||d.id,email:String(x.email||'').toLowerCase(),name:x.name||x.displayName||'',phone:x.phone||'',createdAt:zaMs(x.createdAt),lastLoginAt:zaMs(x.lastLoginAt)}); });
+    if(res[1]) res[1].forEach(function(d){ var x=d.data()||{}; add({uid:d.id,email:String(x.email||'').toLowerCase(),name:x.name||'',balance:Number(x.balance)||0,createdAt:zaMs(x.createdMs||x.createdAt)}); });
+    try{ var me=String((firebaseAuth.currentUser||{}).email||'').toLowerCase(); list=list.filter(function(u){ return u.email!==me; }); }catch(e){}
+    list.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+    ZA.users=list; ZA.at=Date.now();
+    try{ if(!Array.isArray(window._tpCloudUsers)||!window._tpCloudUsers.length) window._tpCloudUsers=list.map(function(u){ return Object.assign({cloud:true},u); }); }catch(e){}
+    return list;
+  }
+  function zaFind(q, list){
+    q=String(q||'').toLowerCase().trim().replace(/^@/,''); if(!q||q.length<2) return [];
+    var em=q.match(/[^\s@]+@[^\s@]+\.[^\s@]+/);
+    if(em) return list.filter(function(u){ return u.email===em[0]; });
+    var digits=q.replace(/\D/g,'');
+    var toks=q.split(/\s+/).filter(function(t){ return t.length>1; });
+    var scored=list.map(function(u){
+      var n=String(u.name||'').toLowerCase(), e=u.email||'', lp=e.split('@')[0], s=0;
+      if(u.uid&&u.uid.toLowerCase()===q) s=120;
+      else if(n&&n===q) s=110;
+      else if(lp===q) s=100;
+      else if(n&&n.indexOf(q)===0) s=85;
+      else if(n&&n.indexOf(q)>-1) s=75;
+      else if(e.indexOf(q)>-1) s=65;
+      else if(digits.length>=6&&String(u.phone||'').replace(/\D/g,'').indexOf(digits)>-1) s=90;
+      else { var hit=toks.filter(function(t){ return n.split(/\s+/).indexOf(t)>-1||lp.indexOf(t)>-1; }).length; if(hit) s=40+hit*10-(toks.length-hit)*8; }
+      return {u:u,s:s};
+    }).filter(function(x){ return x.s>=40; });
+    scored.sort(function(a,b){ return b.s-a.s; });
+    if(scored.length>1 && scored[0].s>=100 && scored[1].s<scored[0].s) return [scored[0].u];
+    return scored.slice(0,6).map(function(x){ return x.u; });
+  }
+  async function zaProfile(u){
+    var db=zaDb(), uid=u.uid;
+    function qs(col){ return db.collection(col).where('uid','==',uid).limit(300).get().then(function(q){ var a=[]; q.forEach(function(x){ var r=x.data(); r.id=x.id; a.push(r); }); return a; }).catch(function(){ return []; }); }
+    var r=await Promise.all([
+      db.collection('wallets').doc(uid).get().then(function(x){ return x.exists?x.data():null; }).catch(function(){ return null; }),
+      qs('ledger'), qs('payments'), qs('storeOrders'), qs('trackportRequests'), qs('trackportUserData'), qs('trackportActivity'),
+      db.collection('nbatoolsState').doc('trackport-user-'+uid).get().then(function(x){ if(!x.exists) return null; try{ return JSON.parse(x.data().value||'null'); }catch(e){ return null; } }).catch(function(){ return null; }),
+      db.collection('trackportUsers').doc(uid).get().then(function(x){ return x.exists?x.data():null; }).catch(function(){ return null; })
+    ]);
+    var cats={}; r[5].forEach(function(x){ try{ cats[x.category]=JSON.parse(x.value||'[]'); }catch(e){} });
+    var st=r[7]||{};   /* older accounts: their saved app state still holds everything they created */
+    ZA_CATS.forEach(function(c){ var a=Array.isArray(cats[c])?cats[c]:[], b=Array.isArray(st[c])?st[c]:[]; cats[c]=a.length>=b.length?a:b; });
+    var prof=r[8]||{};
+    if(prof.name&&!u.name) u.name=prof.name; if(prof.phone&&!u.phone) u.phone=prof.phone;
+    if(!u.createdAt) u.createdAt=zaMs(prof.createdAt); if(!u.lastLoginAt) u.lastLoginAt=zaMs(prof.lastLoginAt);
+    var ev=[]; r[6].forEach(function(x){ (x.events||[]).forEach(function(e){ ev.push(e); }); }); ev.sort(function(a,b){ return (b.t||0)-(a.t||0); });
+    return {wallet:r[0]||{}, ledger:r[1], payments:r[2], orders:r[3], requests:r[4], cats:cats, events:ev, synced:r[5].reduce(function(m,x){ return Math.max(m,x.updatedMs||0); },0)};
+  }
+  function zaLabel(r){ return String(r.productName||r.product||r.title||r.name||r.customerName||r.passengerName||r.passenger||r.clientName||r.businessName||r.trackingNumber||r.number||r.id||'item').slice(0,40); }
+  function zaWhen(r){ return zaMs(r.createdAt||r.createdMs||r.date||r.updatedAt||0); }
+  function zaReview(u,p){
+    var w=p.wallet, out=[], take=[];
+    var lastSeen=Math.max(u.lastLoginAt||0,(p.events[0]&&p.events[0].t)||0,p.synced||0);
+    var days=lastSeen?Math.floor((Date.now()-lastSeen)/86400000):null;
+    var made=ZA_CATS.map(function(c){ return [c,(p.cats[c]||[]).length]; }), total=made.reduce(function(s,x){ return s+x[1]; },0);
+    var paid=p.payments.filter(function(x){ return x.status==='approved'; }), pend=p.payments.filter(function(x){ return x.status==='pending'; });
+    var spentNgn=paid.reduce(function(s,x){ return s+(Number(x.amountNgn)||0); },0);
+    out.push('Here’s the full rundown on '+zaWho(u)+':');
+    out.push('**👤 Account**\n• Joined '+zaDate(u.createdAt)+' ('+zaAgo(u.createdAt)+')\n• Last seen '+(lastSeen?zaAgo(lastSeen):'never')+(u.phone?'\n• Phone: '+u.phone:'')+'\n• User ID: '+u.uid);
+    out.push('**💎 Credits & payments**\n• Balance: **'+(Number(w.balance)||0)+'** credits · spent '+(Number(w.spent)||0)+(Number(w.refunded)?' · refunded '+w.refunded:'')+'\n• Purchases: '+paid.length+' approved ('+zaNgn(spentNgn)+')'+(pend.length?' · **'+pend.length+' pending**':''));
+    var lines=made.filter(function(x){ return x[1]; }).map(function(x){ return x[1]+' '+ZA_NAMES[x[0]]; });
+    var recent=[]; ZA_CATS.forEach(function(c){ (p.cats[c]||[]).forEach(function(r){ recent.push({c:c,r:r,t:zaWhen(r)}); }); }); recent.sort(function(a,b){ return b.t-a.t; });
+    out.push('**🛠 Creations ('+total+')**\n'+(total?'• '+lines.join(' · ')+'\n'+recent.slice(0,4).map(function(x){ return '• '+ZA_NAMES[x.c].replace(/s$/,'').replace(/^./,function(c){return c.toUpperCase();})+': '+zaLabel(x.r)+(x.t?' · '+zaDate(x.t):''); }).join('\n'):'• Nothing created yet'));
+    if(p.orders.length) out.push('**🛒 Store orders**\n• '+p.orders.length+' total · '+p.orders.filter(function(o){return o.status==='pending';}).length+' pending');
+    if(p.requests.length){ var lr=p.requests.slice().sort(function(a,b){ return (b.createdMs||0)-(a.createdMs||0); })[0]; out.push('**💬 Requests to you**\n• '+p.requests.length+' total · latest: “'+String(lr.text||'').slice(0,90)+'”'); }
+    if(p.events.length) out.push('**🕒 Recent activity**\n'+p.events.slice(0,5).map(function(e){ return '• '+e.w+' · '+zaAgo(e.t); }).join('\n'));
+    if(days===null) take.push('they haven’t really used the app yet');
+    else if(days<=1) take.push('they’re active right now');
+    else if(days<=7) take.push('they’ve been around this week');
+    else if(days>30) take.push('they’ve gone quiet for '+days+' days, a friendly check-in message could bring them back');
+    if(total>=20) take.push('a real power user with '+total+' creations');
+    else if(total===0 && days!==null) take.push('they haven’t created anything yet, maybe a quick “how to get started” message');
+    if(pend.length) take.push('there’s a payment waiting for your approval');
+    if((Number(w.balance)||0)===0 && total>0) take.push('they’re out of credits, a nudge about plans might land well');
+    if(!paid.length && total>0) take.push('they’ve never bought credits');
+    out.push('**✨ My take:** '+(take.length?take.join('; ').replace(/^./,function(c){return c.toUpperCase();})+'.':'Nothing unusual, all looks healthy.'));
+    return out.join('\n\n');
+  }
+  function zaReviewActions(u){
+    return [
+      {label:'Send a message',fn:function(){ zaStartMessage(u,'general',''); }},
+      {label:'Important message',secondary:true,fn:function(){ zaStartMessage(u,'important',''); }},
+      {label:'Open full profile',secondary:true,fn:function(){ try{ closeChat(); }catch(e){} window._adminSelectedUser=u.email; setTimeout(function(){ nav('admin'); },250); }}
+    ];
+  }
+  async function zaShowReview(u){
+    ZA.last=u;
+    var t=typingEl();
+    try{
+      var p=await zaProfile(u);
+      t.remove();
+      addMsg('assistant',zaReview(u,p),zaReviewActions(u),'done');
+    }catch(e){ t.remove(); addMsg('assistant',zaErr(e)); }
+  }
+  function zaErr(e){
+    if(e&&String(e.message)==='nodb') return "I can't reach the database right now, so I can't look anyone up. Check your connection and try again.";
+    if(e&&e.code==='permission-denied') return "Your database rules aren't letting me read user data yet. Allow the admin account to read the users, wallets and activity collections in Firestore, then ask me again.";
+    return "Something went wrong while I was looking that up. Mind trying again in a moment?";
+  }
+
+  /* ---- messages ---- */
+  var ZA_KIND={important:{cat:'',urgent:true,label:'Important'},general:{cat:'',urgent:false,label:'General'},warning:{cat:'warning',urgent:true,label:'Warning'},upgrade:{cat:'upgrade',urgent:false,label:'System upgrade'},action:{cat:'action',urgent:true,label:'Action required'},account:{cat:'account',urgent:false,label:'Account update'}};
+  function zaKindOf(t){ var l=norm(t); return /\b(warn|warning)\b/.test(l)?'warning':/\b(upgrade|update to the app|new version|maintenance)\b/.test(l)?'upgrade':/\baction required|must|need(s)? to\b/.test(l)&&/\bimportant|urgent\b/.test(l)?'action':/\b(important|urgent|serious|critical)\b/.test(l)?'important':/\baccount\b/.test(l)&&/\bupdate\b/.test(l)?'account':'general'; }
+  function zaTemplate(u,kind,gist){
+    var n=u?zaFirst(u):'there', g=String(gist||'').trim();
+    if(g){ var b=g.charAt(0).toUpperCase()+g.slice(1); if(!/[.!?]$/.test(b)) b+='.'; return {title:(kind==='warning'?'Important notice':kind==='important'?'Important update':kind==='upgrade'?'Something new on Nbatools':'A message from Nbatools'),body:'Hi '+n+', '+b.charAt(0).toLowerCase()+b.slice(1)+' Thank you for being part of Nbatools! 💛'}; }
+    if(kind==='warning') return {title:'Please review your account activity',body:'Hi '+n+', we noticed some activity on your account that doesn’t follow our usage guidelines. Please review how you’re using Nbatools and reach out to us if you have any questions.'};
+    if(kind==='important') return {title:'Important update for you',body:'Hi '+n+', we have an important update regarding your Nbatools account. Please open the app when you can, and reach out to us if you need any help.'};
+    return {title:'We miss you at Nbatools! 💛',body:'Hi '+n+', just checking in to see how you’re getting on with Nbatools. If there’s anything we can do to make it better for you, simply reply through the chat. We’re always here to help!'};
+  }
+  async function zaDraftAI(u,kind,gist,note){
+    if(!AGENT_URL) return null;
+    try{
+      var tok=await currentUser().getIdToken(), ctrl=new AbortController(), tm=setTimeout(function(){ ctrl.abort(); },25000);
+      var who=u?('a user named '+zaFirst(u)):'ALL users of the app (a general announcement, no personal name)';
+      var prompt='You are helping the admin of the Nbatools app write an in-app notification to '+who+'. Type: '+ZA_KIND[kind].label+'. '
+        +(gist?'What the admin wants to say: "'+gist+'". ':'The admin did not give details, so write a warm, fitting message for this type. ')
+        +(note?'Change requested on the previous draft: "'+note+'". ':'')
+        +'Write it warm, clear and human, in plain English, no markdown. Title at most 60 characters. Message at most 350 characters'+(u?', starting with "Hi '+zaFirst(u)+',"':'')+'. Reply with exactly two lines and nothing else:\nTITLE: <title>\nMESSAGE: <message>';
+      var r=await agentFetch(AGENT_URL,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({messages:[{role:'user',text:prompt}],account:account(),session:{mode:'idle',task:null,step:0,data:{}},app:{name:APP.name},persona:{name:'Zara',aiName:'Zara',roles:'You are drafting a notification for the app admin. Output only the TITLE and MESSAGE lines.'}})});
+      clearTimeout(tm);
+      var j=await r.json(), rep=String((j&&j.reply)||'');
+      var t=rep.match(/TITLE:\s*(.+)/i), m=rep.match(/MESSAGE:\s*([\s\S]+)/i);
+      if(!t||!m) return null;
+      return {title:t[1].replace(/\*+/g,'').trim().slice(0,80),body:m[1].replace(/\*+/g,'').trim().slice(0,400)};
+    }catch(e){ return null; }
+  }
+  function zaShowDraft(){
+    var d=ZA.draft, k=ZA_KIND[d.kind];
+    session.mode='zadmin';
+    addMsg('assistant','Here’s what I’d send '+(d.user?'to '+zaWho(d.user):'to **all users**')+':\n\n**'+d.title+'**\n'+d.body+'\n\nType: **'+k.label+'**'+(k.urgent?' (stays pinned at the top of their app until they tap it)':'')+'\n\nShall I send it? You can also tell me what to change, like “make it shorter” or “change the title to …”.',[
+      {label:'Send it',fn:function(){ zaSend(); }},
+      {label:k.urgent?'Make it general':'Make it important',secondary:true,fn:function(){ ZA.draft.kind=k.urgent?'general':'important'; zaShowDraft(); }},
+      {label:'Rewrite it',secondary:true,fn:function(){ zaRedraft('write a fresh, different version'); }},
+      {label:'Cancel',secondary:true,fn:function(){ zaCancel(); }}
+    ],'confirm');
+  }
+  async function zaStartMessage(u,kind,gist){
+    ZA.draft={user:u,kind:kind||'general',gist:gist||'',title:'',body:''};
+    if(u) ZA.last=u;
+    if(!gist && kind!=='warning'){
+      session.mode='zadmin'; ZA.draft.awaitGist=true;
+      addMsg('assistant','Sure! What should the '+(ZA_KIND[kind].label.toLowerCase())+' message '+(u?'to '+zaFirst(u)+' ':'to everyone ')+'be about? Give me the gist and I’ll write the title and message for you.',[
+        {label:'Suggest one for me',fn:function(){ ZA.draft.awaitGist=false; zaRedraft(''); }},
+        {label:'Cancel',secondary:true,fn:function(){ zaCancel(); }}
+      ],'ask');
+      return;
+    }
+    await zaRedraft('');
+  }
+  async function zaRedraft(note){
+    var d=ZA.draft; if(!d) return;
+    var t=typingEl();
+    var ai=await zaDraftAI(d.user,d.kind,d.gist,note);
+    t.remove();
+    var v=ai||zaTemplate(d.user,d.kind,d.gist);
+    d.title=v.title; d.body=v.body; d.awaitGist=false;
+    zaShowDraft();
+  }
+  function zaCancel(){ ZA.draft=null; session.mode='idle'; addMsg('assistant',"No problem, I didn't send anything.",null,'done'); }
+  async function zaSend(){
+    var d=ZA.draft; if(!d||!d.title) return;
+    var k=ZA_KIND[d.kind], ok=false;
+    var t=typingEl();
+    try{
+      if(d.user){
+        ok=await window.tpNotifyUser(d.user.uid,d.title,d.body,{urgent:k.urgent,type:'admin',kind:'direct',cat:k.cat});
+      } else {
+        var ref=zaDb().collection('trackportSettings').doc('notifications'), snap=await ref.get();
+        var items=(snap.exists&&Array.isArray((snap.data()||{}).items))?snap.data().items:[];
+        var em=''; try{ em=String(firebaseAuth.currentUser.email||''); }catch(e){}
+        items.unshift({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:d.title,body:d.body,type:'admin',cat:k.cat,urgent:k.urgent,ts:Date.now(),by:em});
+        await ref.set({items:items.slice(0,50),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+        ok=true;
+      }
+    }catch(e){ ok=false; }
+    t.remove();
+    ZA.draft=null; session.mode='idle';
+    if(ok) addMsg('assistant',pickOf(['Sent! ✅ ','Done, it’s on its way! ✅ '])+(d.user?zaFirst(d.user)+' will see it in their notifications'+(k.urgent?', pinned at the top until they tap it.':'.'):'Every user will see it in their notifications.'),d.user?[{label:'Review '+zaFirst(d.user),secondary:true,fn:function(){ zaShowReview(d.user); }}]:null,'done');
+    else addMsg('assistant',"I couldn't send that. Your database rules may not allow the admin to write notifications. Nothing was sent, so you can try again once that's sorted.",null,'error');
+  }
+  async function zaHandleDraft(text){
+    var d=ZA.draft, l=norm(text);
+    if(!d){ session.mode='idle'; return false; }
+    if(/^(cancel|stop|never ?mind|nvm|don ?t send|do not send|forget it|no)\b/.test(l)){ zaCancel(); return true; }
+    var ni=zaIntent(text);   /* a brand-new admin request replaces the unfinished draft */
+    if(ni==='broadcast'||ni==='message'||ni==='list'){ ZA.draft=null; session.mode='idle'; return await zaHandle(text); }
+    if(d.awaitGist){
+      if(/^(suggest|you decide|anything|up to you|write (one|something)|surprise me)\b/.test(l)){ await zaRedraft(''); return true; }
+      d.gist=text; await zaRedraft(''); return true;
+    }
+    if(/^(yes|yeah|yep|send|send it|ok|okay|go|go ahead|perfect|looks good|that s good|thats good|great)\b/.test(l)){ await zaSend(); return true; }
+    var mt=text.match(/(?:change|set|make)\s+(?:the\s+)?title\s+(?:to|as)\s+["“]?(.+?)["”]?\s*$/i);
+    if(mt){ d.title=mt[1].slice(0,80); zaShowDraft(); return true; }
+    var mb=text.match(/(?:change|set|make)\s+(?:the\s+)?(?:message|body|text)\s+(?:to|as)\s+["“]?([\s\S]+?)["”]?\s*$/i);
+    if(mb){ d.body=mb[1].slice(0,400); zaShowDraft(); return true; }
+    if(/\b(important|urgent)\b/.test(l)&&l.split(' ').length<=5){ d.kind='important'; zaShowDraft(); return true; }
+    if(/\b(general|normal|not important)\b/.test(l)&&l.split(' ').length<=5){ d.kind='general'; zaShowDraft(); return true; }
+    await zaRedraft(text); return true;
+  }
+
+  /* ---- understanding admin requests ---- */
+  var ZA_STOP=/\s+(?:about|saying|that|telling|to say|regarding|concerning|asking|and tell|and say|because|with the message|with message|:|,|\.|$)/i;
+  function zaTargetText(text){
+    var m=String(text).match(/[^\s@]+@[^\s@]+\.[^\s@]+/); if(m) return {q:m[0].toLowerCase()};
+    if(/\b(this|that|same) (user|person|customer|guy|lady|account)\b|\b(him|her|them)\b/i.test(text) && ZA.last) return {u:ZA.last};
+    var r=String(text).match(/\b(?:user|customer|member|account|named|called|on|about|of|for|to|review|profile)\s+(?:the\s+)?(?:user\s+|customer\s+|named\s+|called\s+)?["“]?([A-Za-z0-9][A-Za-z0-9 ._'-]{1,40}?)["”]?(?=\s+(?:about|saying|that|telling|to say|regarding|concerning|asking|and|because|with|please|now|today|for me|on the app|in the app)\b|[,.:!?]|$)/i);
+    if(r){ var q=r[1].replace(/'s$/i,'').replace(/^(a|an|the|my|our|this|user|customer)\s+/i,'').trim(); if(q&&!/^(all|every|everyone|everybody|users|customers|me|it|him|her|them|message|notification)$/i.test(q)) return {q:q}; }
+    return null;
+  }
+  function zaGist(text){
+    var m=String(text).match(/\b(?:saying|telling (?:him|her|them)|tell (?:him|her|them)|to say|that|about|regarding|concerning|asking (?:him|her|them)(?: to)?)\s+([\s\S]{4,})$/i);
+    if(!m) return '';
+    var g=m[1].trim();
+    if(/^(him|her|them|this user|the user)$/i.test(g)) return '';
+    return g;
+  }
+  function zaIntent(text){
+    var l=norm(text);
+    var isMsg=/\b(send|write|draft|compose|create|prepare)\b.*\b(message|notification|notice|alert|warning|reminder|note|announcement|broadcast)\b/.test(l) || /^(?:hey zara |zara )?(?:please )?(message|notify|warn|remind|tell|text|ping)\s+\S/.test(l) || /\bsend (it )?to\b.*\b(user|customer)\b/.test(l);
+    var all=/\b(all|every|everyone|everybody)\b\s*(the\s+)?(users?|customers?|members?|accounts?)?\b/.test(l)&&(/\b(users?|customers?|members?|everyone|everybody)\b/.test(l));
+    if(isMsg&&all) return 'broadcast';
+    if(isMsg) return 'message';
+    if(/\b(list|show|see|view|give me)\b.*\b(users|customers|members|accounts|signups|sign ups)\b|\bhow many (users|customers|members|accounts|people)\b|\b(new|latest|recent|active|inactive|top) (users|customers|members|signups|sign ups)\b|\btotal (users|customers|members)\b/.test(l)) return 'list';
+    if(/\b(review|profile|report|rundown|summary|overview|info|information|details|activities|activity|history|creations?|everything about|tell me about|who is|look up|lookup|check on|check up on|find|search for|what has|what did)\b/.test(l) && (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(text)||/\b(user|customer|member|account|him|her|them|this person)\b/.test(l))) return 'review';
+    return null;
+  }
+  async function zaPickOrUse(text, cb){
+    var tgt=zaTargetText(text);
+    if(tgt&&tgt.u){ cb(tgt.u); return true; }
+    var list;
+    try{ list=await zaUsers(); }catch(e){ addMsg('assistant',zaErr(e)); return true; }
+    var found=tgt?zaFind(tgt.q,list):[];
+    if(!found.length && !tgt){ /* maybe a known name appears anywhere in the sentence */
+      var low=' '+norm(text)+' ';
+      found=list.filter(function(u){ var n=norm(u.name||''); return n.length>=4 && low.indexOf(' '+n+' ')>-1; }).slice(0,6);
+    }
+    if(!found.length){
+      addMsg('assistant',tgt?"I couldn't find anyone matching **"+tgt.q+"**. Try their email address, or part of their name.":"Who do you mean? Give me their name or email address and I'll pull them up.",null,'ask');
+      return true;
+    }
+    if(found.length===1){ cb(found[0]); return true; }
+    addMsg('assistant',"I found a few people that match. Which one?",found.map(function(u){ return {label:(u.name||u.email).slice(0,26)+(u.name?' · '+u.email.split('@')[0]:''),fn:function(){ cb(u); }}; }),'ask');
+    return true;
+  }
+  async function zaList(text){
+    var list; try{ list=await zaUsers(true); }catch(e){ addMsg('assistant',zaErr(e)); return; }
+    var l=norm(text), now=Date.now(), day=86400000, sel=list, head;
+    var weekNew=list.filter(function(u){ return u.createdAt&&now-u.createdAt<7*day; }).length;
+    var active=list.filter(function(u){ return u.lastLoginAt&&now-u.lastLoginAt<7*day; }).length;
+    if(/\b(inactive|quiet|dormant)\b/.test(l)){ sel=list.filter(function(u){ return !u.lastLoginAt||now-u.lastLoginAt>30*day; }); head='**'+sel.length+'** users haven’t been active in the last 30 days'; }
+    else if(/\bactive\b/.test(l)){ sel=list.filter(function(u){ return u.lastLoginAt&&now-u.lastLoginAt<7*day; }).sort(function(a,b){ return b.lastLoginAt-a.lastLoginAt; }); head='**'+sel.length+'** users were active this week'; }
+    else if(/\b(new|latest|recent|signups|sign ups)\b/.test(l)){ sel=list.slice(); head='Your newest users (**'+weekNew+'** joined this week)'; }
+    else head='You have **'+list.length+'** users in total. **'+weekNew+'** joined this week and **'+active+'** were active this week';
+    var top=sel.slice(0,8);
+    addMsg('assistant',head+(top.length?':\n\n'+top.map(function(u,i){ return (i+1)+'. '+(u.name||'(no name)')+' · '+u.email+' · joined '+zaAgo(u.createdAt); }).join('\n')+(sel.length>8?'\n\n…and '+(sel.length-8)+' more. Ask me about anyone by name or email.':''):'.'),top.slice(0,4).map(function(u){ return {label:'Review '+zaFirst(u),secondary:true,fn:function(){ zaShowReview(u); }}; }),'done');
+  }
+  async function zaHandle(text){
+    if(/\b(what can you do|your (admin )?powers|admin (help|mode|tools)|how can you help me as admin|what can you do as (my )?admin)\b/.test(norm(text))){
+      addMsg('assistant',"As your admin assistant, here's what I can do with you, boss:\n\n• **Review any user**, old or new: “give me a full review of ada@gmail.com” or “tell me about user James”\n• **List users**: “how many users do we have?”, “show new users”, “show inactive users”\n• **Message one user**: “send an important message to James about his pending payment”. I'll write the title and message, and you approve before it goes out\n• **Message everyone**: “send a general message to all users about the new update”\n\nAll of this stays between us. Regular users can't see anything about anyone else.",null,'done');
+      return true;
+    }
+    var it=zaIntent(text); if(!it) return false;
+    if(it==='list'){ await zaList(text); return true; }
+    if(it==='broadcast'){ await zaStartMessage(null,zaKindOf(text),zaGist(text)); return true; }
+    if(it==='message'){ var kind=zaKindOf(text), gist=zaGist(text); return await zaPickOrUse(text,function(u){ zaStartMessage(u,kind,gist); }); }
+    if(it==='review') return await zaPickOrUse(text,function(u){ zaShowReview(u); });
+    return false;
+  }
+
+  /* ---- privacy: regular users can never ask about other people's accounts ---- */
+  function zOtherUserIntent(text){
+    var l=norm(text), own=''; try{ own=String((currentUser()||{}).email||'').toLowerCase(); }catch(e){}
+    var em=String(text).match(/[^\s@]+@[^\s@]+\.[^\s@]+/g)||[];
+    var otherEmail=em.some(function(e){ return e.toLowerCase()!==own; }) && /\b(info|information|details|profile|data|activity|activities|account|review|history|balance|credits|phone|number|address|who is|tell me about|look up|lookup|find|check|creations?|shipments?|joined|signed up|registered)\b/.test(l);
+    return otherEmail
+      || /\b(list|show|see|view|give me|how many|all the|other|another|every)\b.{0,20}\b(users|accounts|customers|members|people using)\b/.test(l)
+      || /\b(another|other|different|some other|a certain|this other) (user|users|account|customer|member|person)s?\b.{0,40}\b(info|information|details|profile|data|activity|account|review|history|balance|credits|phone|email|address|creations?|shipments?)\b/.test(l)
+      || /\b(info|information|details|profile|data|activity|review|history|email|phone number|address) (of|about|for|on) (another|other|a|some|this|that|the) (user|account|customer|member|person)\b/.test(l)
+      || /\bwho (else )?(uses|is using|signed up|registered)\b/.test(l);
+  }
+
   async function sendText(text){
     text=(text||'').trim(); if(!text||busy) return;
+    var zAside=false, zBlocked=null;
     var codeMode=zaraCodingIntent(text);
     try{ bargeIn(); }catch(e){}   /* a new message cuts off whatever she was still saying */
     var chips=$('tpa-chips'); if(chips) chips.remove();
     addMsg('user',text); msgs.push({role:'user',text:text});
     var u=currentUser();
     if(!u){ addMsg('assistant',"Looks like you're not signed in yet. Sign in and I'll be happy to help!"); return; }
+    /* privacy first: only the admin may ask about other people's accounts */
+    if(!isBoss() && zOtherUserIntent(text)){
+      addMsg('assistant',pickOf(["I'm sorry, I can't share anything about other users. Everyone's account is private, just like yours. 💛 I'm happy to help with your own account though!","That's one thing I can't do: other people's accounts are private, and I keep them that way, the same way I protect yours. 😊 What can I help you with on your account?"]),null,'done');
+      msgs.push({role:'assistant',text:'(declined: other users are private)'});
+      return;
+    }
+    /* admin assistant mode (the real admin account only) */
+    if(isBoss() && (session.mode==='zadmin' || (session.mode==='idle' && !session.task))){
+      busy=true; sendBtn.disabled=true;
+      var zaDone=false;
+      try{ zaDone = session.mode==='zadmin' ? await zaHandleDraft(text) : await zaHandle(text); await outQ; }catch(e){ console.warn('[zara-admin]',e); }
+      finally{ busy=false; sendBtn.disabled=false; }
+      if(zaDone){ scrollDown(); return; }
+    }
     var recall=session.mode==='idle'&&!session.task&&recallIntent(text);
     if(recall){ ended=false; await window.tpMemory.ready(2500); }
     if(!recall){
@@ -33017,7 +33504,15 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     if(ended){ ended=false; addMsg('assistant',pickOf(["Oh, you're back! I missed you for, like, a whole minute. Let's pick things up.","Welcome back! Okay, where were we? Let's get going."])); }
     if(nbaMeaningIntent(text)){ busy=true; sendBtn.disabled=true; try{ nbaMeaningReply(); await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
     if(sportsIntent(text)){ busy=true; sendBtn.disabled=true; try{ sportsReply(); await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
-    if(session.task&&session.task!=='webbuild'&&(session.mode==='collect'||session.mode==='confirm')&&tryEditDetails(text)){ busy=true; sendBtn.disabled=true; try{ await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
+    if(session.task&&session.task!=='webbuild'&&(session.mode==='collect'||session.mode==='confirm')&&!zIsQuestion(text)&&!zIsReject(text)&&tryEditDetails(text)){ busy=true; sendBtn.disabled=true; try{ await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
+    var zi=false;
+    if(session.task&&(session.mode==='collect'||session.mode==='confirm')){
+      zi=zaraInterrupt(text);
+      if(zi===true){ busy=true; sendBtn.disabled=true; try{ await outQ; }finally{ busy=false; sendBtn.disabled=false; } scrollDown(); return; }
+    }
+    if(zi&&zi.agent) zAside=true;
+    if(zi&&zi.forward) zBlocked=zi.blocked||'';
+    if(zAside||zBlocked!==null){ try{ await outQ; }catch(e){} }   /* her own words appear before the AI's answer */
 
     if(!call.on && callIntent(text)){ await startCallFromChat(); return; }
     if(session.mode==='contact'){ busy=true; sendBtn.disabled=true; try{ await handleContactChat(text); }finally{ busy=false; sendBtn.disabled=false; } return; }
@@ -33043,7 +33538,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
       var okS=false; try{ okS=await callStream(text,u); }finally{ busy=false; sendBtn.disabled=false; }
       if(okS){ memSaveCall(memCallTr()); scrollDown(); return; }
     }
-    var useAgent = AGENT_URL && (recall || (session.mode!=='pay' && session.task!=='id' && detectTask(text)!=='id' && !BG_TASKS[session.task] && !BG_TASKS[detectTask(text)]));
+    var useAgent = AGENT_URL && (zAside || zBlocked!==null || recall || (session.mode!=='pay' && session.task!=='id' && detectTask(text)!=='id' && !BG_TASKS[session.task] && !BG_TASKS[detectTask(text)]));
     if(useAgent){
       busy=true; sendBtn.disabled=true; var typing=typingEl(); if(!inCall) zaraWaitNote(typing);
       try{
@@ -33064,6 +33559,8 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
         if(voiceOn) speakQ(reply);
         if(human&&HUMAN_URL){ var a=document.createElement('a'); a.className='tpa-handoff'; a.href=HUMAN_URL; a.target='_blank'; a.rel='noopener'; a.textContent='Contact the team'; log.appendChild(a); }
         var act=recall?null:j.action;   /* a question about the past never starts a new job */
+        if(zAside){ act=null; var zb=zBackToIt(); if(zb) addMsg('assistant',zb,null,'ask'); }   /* side question mid-task: answer it, then carry on */
+        if(act && zBlocked && act.type===zBlocked) act=null;   /* they just told us that is not what they wanted */
         if(act && act.type==='credits'){
           await sleep(600); startCreditsChat(String((act.data&&act.data.plan)||'')); await outQ;
         } else if(act && /^(shipment|flight|receipt)$/.test(act.type)){
