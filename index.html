@@ -2254,56 +2254,52 @@ h1,h2,h3,p{margin-top:0}.title{font-size:clamp(38px,7vw,72px);line-height:.96;le
 
 </style>
 <style id="tp-bp2-css">
+/* Classic US thermal boarding pass (Delta-style) */
 .bp2-wrap{width:100%;position:relative}
-.bp2{position:relative;display:flex;width:700px;height:300px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1c1c1e;transform-origin:top left;filter:drop-shadow(0 14px 22px rgba(0,0,0,.35))}
+.bp2{position:relative;display:flex;width:720px;height:268px;font-family:"Courier New",Courier,"Lucida Console",monospace;color:#111;transform-origin:top left;filter:drop-shadow(0 12px 20px rgba(0,0,0,.32));background:#fff;border-radius:2px;overflow:hidden}
 .bp2 *{box-sizing:border-box}
-.bp2-main{position:relative;width:540px;height:300px;background:linear-gradient(180deg,#f6f5f2 0%,#ebe9e4 100%);clip-path:polygon(0 18px,18px 0,100% 0,100% 100%,0 100%)}
-.bp2-main:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(0,0,0,.012) 0 2px,transparent 2px 5px);pointer-events:none}
-.bp2-stub{position:relative;width:160px;height:300px;background:linear-gradient(180deg,#f1f2f4 0%,#e4e6ea 100%);margin-left:0;border-left:2px dotted #b4b4b8;-webkit-mask:radial-gradient(circle 7px at 0 0,transparent 98%,#000) top left/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,transparent 98%,#000) bottom left/100% 51% no-repeat;mask:radial-gradient(circle 7px at 0 0,transparent 98%,#000) top left/100% 51% no-repeat,radial-gradient(circle 7px at 0 100%,transparent 98%,#000) bottom left/100% 51% no-repeat}
-.bp2-stub:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(60,70,110,.05) 0 1px,transparent 1px 9px)}
+.bp2-main{position:relative;flex:1;min-width:0;height:268px;background:#fff;padding:10px 14px 10px 16px;border-right:1px dashed #999}
+.bp2-stub{position:relative;width:200px;flex:none;height:268px;background:#fff;padding:10px 12px 10px 14px}
 .bp2 .abs{position:absolute}
-.bp2-vtext{left:36px;top:173px;width:230px;height:26px;transform:translate(-50%,-50%) rotate(-90deg);font-size:8px;line-height:13px;color:#2a2a2d;text-align:center;white-space:nowrap}
-.bp2-vtext b{display:block;font-weight:600;font-size:8px}
-.bp2-vtext span{display:block;direction:rtl;font-size:8.5px}
-.bp2-barcode{left:62px;top:80px;width:46px;height:186px}
-.bp2-barcode svg{width:100%;height:100%;display:block}
-.bp2-cls{left:124px;top:15px;line-height:1.15}
-.bp2-cls .ar{font-size:11px;direction:rtl;text-align:left;display:block;font-weight:600}
-.bp2-cls .en{font-size:17px;font-weight:700;letter-spacing:-.1px;display:block;margin-top:2px}
-.bp2-alli{left:300px;top:14px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1b3f9a,#0c2468);color:#fff;font-size:7.4px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;letter-spacing:.2px}
-.bp2-brand{left:356px;top:10px;width:170px;height:46px;display:flex;align-items:center;justify-content:flex-end}
-.bp2-brand img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
-.bp2-brand .t{font-size:20px;font-weight:800;letter-spacing:.5px;color:#5c0a33;text-align:right;line-height:1;text-transform:uppercase}
-.bp2-rule{left:124px;right:0;top:64px;height:1px;background:linear-gradient(90deg,#c9c7c1,#d8d6d0)}
-.bp2-lbl{font-size:9.5px;color:#222;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
-.bp2-lbl i{font-style:normal;direction:rtl;font-size:10px;font-weight:600}
-.bp2-val{font-family:"Courier New",Courier,monospace;font-weight:700;color:#1d1d20;text-shadow:0 0 .7px rgba(0,0,0,.45);letter-spacing:1.3px;text-transform:uppercase}
-.bp2-name{left:122px;top:76px;width:180px}
-.bp2-name .bp2-val{font-size:14px;line-height:1.28;margin-top:7px;word-break:break-word}
-.bp2-dep{left:310px;top:76px;width:100px}
-.bp2-date{left:415px;top:76px;width:115px}
-.bp2-dep .bp2-val,.bp2-date .bp2-val{font-size:15px;margin-top:7px}
-.bp2-dep .bp2-val{font-size:16px;letter-spacing:2px}
-.bp2-vline{top:150px;height:90px;width:1px;background:#4a4a4e}
-.bp2-bd{left:128px;top:150px;width:100px}
-.bp2-gt{left:238px;top:150px;width:84px}
-.bp2-st{left:331px;top:150px;width:80px}
-.bp2-fl{left:421px;top:150px;width:110px}
-.bp2-bd .bp2-val{font-family:"Helvetica Neue",Arial,sans-serif;font-size:27px;font-weight:700;letter-spacing:.5px;margin-top:20px;text-shadow:none}
-.bp2-gt .bp2-val{font-family:"Helvetica Neue",Arial,sans-serif;font-size:27px;font-weight:700;letter-spacing:.5px;margin-top:20px;text-shadow:none}
-.bp2-gt small{display:block;margin-top:4px;font-size:9px;font-family:"Courier New",monospace;font-weight:700;letter-spacing:1px}
-.bp2-st .bp2-val{font-family:"Helvetica Neue",Arial,sans-serif;font-size:32px;font-weight:700;letter-spacing:.5px;margin-top:14px;text-shadow:none;line-height:1}
-.bp2-st .zone{display:block;font-size:11px;font-weight:700;margin-top:10px;letter-spacing:.7px}
-.bp2-fl .code{display:block;font-size:19px;font-weight:700;margin-top:12px;line-height:1;letter-spacing:.5px}
-.bp2-fl .num{display:block;font-size:34px;font-weight:700;line-height:1;margin-top:2px;letter-spacing:.5px;font-family:"Helvetica Neue",Arial,sans-serif}
-.bp2-seq{left:331px;top:262px;font-family:"Courier New",monospace;font-size:8.5px;font-weight:700;letter-spacing:.8px;color:#333}
-.bp2-sh{left:14px;right:12px;top:14px;text-align:right;line-height:1.2}
-.bp2-sh .ar{display:block;font-size:11px;font-weight:600;direction:rtl}
-.bp2-sh .en{display:block;font-size:15px;font-weight:700}
-.bp2-sv{left:14px;right:8px;top:78px;font-family:"Courier New",Courier,monospace;font-weight:700;font-size:11.5px;line-height:15.5px;letter-spacing:.4px;color:#222;text-shadow:0 0 .6px rgba(0,0,0,.45);text-transform:uppercase;word-break:break-word}
-.bp2-sv div{margin-bottom:0}
-.bp2-sv .gap{height:5px}
+.bp2-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px}
+.bp2-hdr .bp-title{font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#222;text-align:center;flex:1}
+.bp2-name-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 0 6px}
+.bp2-name{font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#111;line-height:1.15}
+.bp2-tkt{font-family:"Courier New",monospace;font-size:11px;font-weight:700;letter-spacing:.06em;color:#222;white-space:nowrap}
+.bp2-grid{display:grid;grid-template-columns:70px 62px 42px 1fr 1fr;gap:2px 8px;align-items:end;margin-bottom:6px;font-family:Arial,Helvetica,sans-serif}
+.bp2-grid .lbl{font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#444;line-height:1}
+.bp2-grid .val{font-family:"Courier New",monospace;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#111;line-height:1.2;margin-top:2px}
+.bp2-op{font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:600;color:#333;margin:2px 0 8px;letter-spacing:.02em}
+.bp2-mid{display:flex;gap:14px;align-items:flex-start;margin-bottom:6px}
+.bp2-times{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;flex:1}
+.bp2-times .lbl{font-family:Arial,Helvetica,sans-serif;font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#444}
+.bp2-times .val{font-family:"Courier New",monospace;font-size:16px;font-weight:700;letter-spacing:.06em;color:#111;margin-top:2px}
+.bp2-seatbox{border:1.5px solid #111;padding:4px 10px 6px;text-align:center;min-width:64px;background:#fff}
+.bp2-seatbox .sl{font-family:Arial,Helvetica,sans-serif;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#333}
+.bp2-seatbox .sv{font-family:Arial,Helvetica,sans-serif;font-size:28px;font-weight:800;letter-spacing:.02em;line-height:1;color:#111;margin:2px 0}
+.bp2-seatbox .sc{font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:.04em;color:#111;border:1px solid #111;display:inline-block;padding:1px 5px;margin-top:2px;border-radius:2px}
+.bp2-gate{font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:600;color:#222;margin:4px 0 6px}
+.bp2-gate strong{font-weight:800}
+.bp2-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;position:absolute;left:16px;right:14px;bottom:10px}
+.bp2-docs{font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:800;letter-spacing:.04em;color:#111;line-height:1}
+.bp2-docs small{display:block;font-size:9px;font-weight:700;letter-spacing:.06em;color:#444;margin-top:2px}
+.bp2-barcode-h{flex:1;height:42px;max-width:280px;margin:0 8px}
+.bp2-barcode-h svg{width:100%;height:100%;display:block}
+.bp2-bags{font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;text-align:right;line-height:1.35;color:#222}
+.bp2-bags .bn{font-family:"Courier New",monospace;font-size:11px;letter-spacing:.04em}
+/* stub */
+.bp2-stub .bp-title{font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:center;margin-bottom:6px;color:#222}
+.bp2-stub .bp2-name{font-size:12px;margin-bottom:8px}
+.bp2-stub .bp2-seatbox{margin:0 auto 10px;min-width:72px}
+.bp2-stub .bp2-seatbox .sv{font-size:26px}
+.bp2-stub-grid{font-family:Arial,Helvetica,sans-serif;font-size:9px;line-height:1.45;color:#222}
+.bp2-stub-grid .row{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px}
+.bp2-stub-grid .lbl{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#555;font-size:8px}
+.bp2-stub-grid .val{font-family:"Courier New",monospace;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase}
+.bp2-stub-foot{position:absolute;left:14px;right:12px;bottom:10px;font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;color:#222;line-height:1.4}
+.bp2-stub-foot .bn{font-family:"Courier New",monospace;font-size:10px}
 .flight-ticket-stage:has(.bp2){background:linear-gradient(135deg,#8a8680,#6f6b66 55%,#7d7974);padding:clamp(14px,3vw,30px)}
+
 /* ===== Nbatools e-ticket (itinerary receipt) + ticket pages ===== */
 .tp-tk-cta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px}
 .tp-tk-cta button{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:16px 14px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;line-height:1.25}
@@ -12662,7 +12658,7 @@ async function updateFlightMovement(number){
  flight.events.push({status,location,routeStopId:stopId,latitude,longitude,description:status==='Ticket Booked'?'Flight movement updated':'Flight progression updated',time:new Date().toLocaleString(),timestamp:new Date().toISOString()});
  save();await persistCloudRecord(flight,'flight');toast('Flight movement updated');render();
 }
-/* ===== Nbatools boarding pass (Qatar-style design) ===== */
+/* ===== Nbatools boarding pass (classic US thermal / Delta-style) ===== */
 function tpBpData(f){
  const code=String(f.flightNo||'').toUpperCase().replace(/\s+/g,'');
  const m=code.match(/^([A-Z0-9]{2,3}?)(\d{1,4})$/)||[null,'',code||'—'];
@@ -12671,72 +12667,103 @@ function tpBpData(f){
  const p2=n=>String(n).padStart(2,'0');
  const mon=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
  const mins=ok?dep.getHours()*60+dep.getMinutes():null;
- const hhmm=v=>v==null?'—':p2(Math.floor(((v%1440)+1440)%1440/60))+p2(((v%1440)+1440)%1440%60);
+ /* 12h thermal style: 135P, 1240P */
+ const hhmmP=v=>{
+  if(v==null)return '—';
+  let h=Math.floor(((v%1440)+1440)%1440/60),mi=((v%1440)+1440)%1440%60;
+  const ap=h>=12?'P':'A';h=h%12;if(h===0)h=12;
+  return String(h)+(mi?p2(mi):'')+ap;
+ };
  const cabin=String(f.cabin||'Economy');
- const ar={'economy':'الدرجة السياحية','premium economy':'الدرجة السياحية المميزة','business':'درجة رجال الأعمال','first':'الدرجة الأولى'}[cabin.toLowerCase()]||'الدرجة السياحية';
- const o=String(f.originCode||String(f.origin||'—').split(/\s*[·|—-]\s*/)[0]||'—').trim().toUpperCase();
- const d=String(f.destinationCode||String(f.destination||'—').split(/\s*[·|—-]\s*/)[0]||'—').trim().toUpperCase();
- const dateTxt=ok?p2(dep.getDate())+mon[dep.getMonth()]:String(f.date||'—');
- const grp=String(f.boardingGroup||'').trim();
- return {name:String(f.passenger||'Passenger').toUpperCase(),cabinEn:cabin+' Class',cabinAr:ar,cabinUp:(cabin+' Class').toUpperCase(),
-  dep:hhmm(mins),boarding:hhmm(mins==null?null:mins-50),date:dateTxt,gate:String(f.gate||'').toUpperCase(),terminal:String(f.terminal||'').toUpperCase(),
-  seat:String(f.seat||'—').toUpperCase(),zone:grp?'ZONE '+grp.toUpperCase():'',airCode:m[1],num:m[2],flight:code||'—',
-  route:o+'-'+d,seq:String(f.sequence||'00334'),etkt:String(f.etNo||f.trackingNumber||''),pnr:String(f.pnr||''),
-  airline:String(f.airline||'Nbatools Air'),logo:f.airlineLogo||(typeof airlineLogoUrl==='function'?airlineLogoUrl(f.airline):'')||''};
+ const classMap={'economy':'Y','premium economy':'W','business':'J','first':'F','comfort+':'S','comfort plus':'S','main cabin':'Y'};
+ const cls=String(f.bookingCode||classMap[cabin.toLowerCase()]||'Y').charAt(0).toUpperCase();
+ const oName=String(f.origin||f.originCode||'—').replace(/\s*[·|—-]\s*.*$/,'').trim().toUpperCase();
+ const dName=String(f.destination||f.destinationCode||'—').replace(/\s*[·|—-]\s*.*$/,'').trim().toUpperCase();
+ const oCode=String(f.originCode||oName.slice(0,3)||'—').trim().toUpperCase();
+ const dCode=String(f.destinationCode||dName.slice(0,3)||'—').trim().toUpperCase();
+ const dateTxt=ok?p2(dep.getDate())+mon[dep.getMonth()]:String(f.date||'—').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+ const pax=String(f.passenger||'Passenger').toUpperCase().replace(/\s+/g,'/').replace(/\/+/g,'/');
+ const nameFmt=/^[A-Z]+\/[A-Z]/.test(pax)?pax:pax.replace(/\s/,'/');
+ const seat=String(f.seat||'—').toUpperCase();
+ const bags=String(f.bags!=null?f.bags:(f.baggageCount!=null?f.baggageCount:'01')).padStart(2,'0');
+ const bcn=String(f.bcn||f.boardingPassNo||(oCode.slice(0,3)+(f.sequence||'087'))).toUpperCase().slice(0,8);
+ const etkt=String(f.etNo||f.trackingNumber||'').replace(/\D/g,'');
+ const tktFmt=etkt.length>=13?etkt.replace(/^(\d)(\d{3})(\d{10})(\d?)$/,'$1 $2 $3 $4').trim():(etkt||'—');
+ const cabinTag=/comfort/i.test(cabin)?'COMF+':(/business|first/i.test(cabin)?cabin.slice(0,5).toUpperCase():'');
+ const airline=String(f.airline||'DELTA AIR LINES INC').toUpperCase();
+ const gate=String(f.gate||'').toUpperCase()||'SEE AIRPORT MONITORS';
+ const brdMins=mins==null?null:Math.max(0,mins-55);
+ return {
+  name:nameFmt,airline,logo:f.airlineLogo||(typeof airlineLogoUrl==='function'?airlineLogoUrl(f.airline):'')||'',
+  flight:code||'—',airCode:m[1]||'',num:m[2]||code,date:dateTxt,cls,origin:oName,dest:dName,oCode,dCode,
+  dep:hhmmP(mins),boarding:hhmmP(brdMins),gate,seat,cabinTag,bags,bcn,tkt:tktFmt,etkt:etkt||'—',
+  seq:String(f.sequence||'00334'),pnr:String(f.pnr||''),cabin:cabin,docs:'DOCS-OK'
+ };
 }
 function tpBpBarRows(seed,rows,width){
  let h=2166136261>>>0;String(seed||'NBATOOLS').split('').forEach(c=>{h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0});
  const rnd=()=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296};
  const out=[];
  for(let r=0;r<rows;r++){
-  const bars=[[0,3],[4,1],[6,1]];let x=9;
-  while(x<width-9){const w=1+Math.floor(rnd()*3);if(rnd()>.42)bars.push([x,w]);x+=w+1+Math.floor(rnd()*2)}
-  bars.push([width-6,1],[width-4,3]);out.push(bars);
+  const bars=[[0,2],[3,1]];let x=6;
+  while(x<width-6){const w=1+Math.floor(rnd()*2.5);if(rnd()>.38)bars.push([x,w]);x+=w+1+Math.floor(rnd()*1.8)}
+  bars.push([width-4,1],[width-2,2]);out.push(bars);
  }
  return out;
 }
 function tpBpBarcodeSvg(seed){
- const W=46,R=40,rh=186/R,rows=tpBpBarRows(seed,R,W);
- return `<svg viewBox="0 0 ${W} 186" preserveAspectRatio="none" aria-label="Boarding pass barcode">${rows.map((bars,i)=>bars.map(b=>`<rect x="${b[0]}" y="${(i*rh).toFixed(2)}" width="${b[1]}" height="${(rh*0.86).toFixed(2)}" fill="#111"/>`).join('')).join('')}</svg>`;
+ const W=260,R=28,rh=42/R,rows=tpBpBarRows(seed,R,W);
+ return `<svg viewBox="0 0 ${W} 42" preserveAspectRatio="none" aria-label="Boarding pass barcode">${rows.map((bars,i)=>bars.map(b=>`<rect x="${b[0]}" y="${(i*rh).toFixed(2)}" width="${b[1]}" height="${(rh*0.92).toFixed(2)}" fill="#111"/>`).join('')).join('')}</svg>`;
 }
 function tpBpHtml(f,id){
  const v=tpBpData(f),e=esc;
- const brand=v.logo?`<img src="${e(v.logo)}" alt="${e(v.airline)}" crossorigin="anonymous" onerror="this.outerHTML='<span class=&quot;t&quot;>'+this.alt+'</span>'">`:`<span class="t">${e(v.airline)}</span>`;
  return `<div class="bp2"${id?` id="${id}"`:''}>
   <div class="bp2-main">
-   <div class="abs bp2-vtext"><b>Gate closes 20 minutes before departure</b><span>تُغلق البوابة قبل موعد الإقلاع بـ 20 دقيقة</span></div>
-   <div class="abs bp2-barcode">${tpBpBarcodeSvg(v.etkt||v.flight)}</div>
-   <div class="abs bp2-cls"><span class="ar">${v.cabinAr}</span><span class="en">${e(v.cabinEn)}</span></div>
-   <div class="abs bp2-alli">track<br>port</div>
-   <div class="abs bp2-brand">${brand}</div>
-   <div class="abs bp2-rule"></div>
-   <div class="abs bp2-name"><div class="bp2-lbl">Name of the Passenger<i>اسم المسافر</i></div><div class="bp2-val">${e(v.name)}</div></div>
-   <div class="abs bp2-dep"><div class="bp2-lbl">Departure<i>المغادرة</i></div><div class="bp2-val">${e(v.dep)}</div></div>
-   <div class="abs bp2-date"><div class="bp2-lbl">Date<i>التاريخ</i></div><div class="bp2-val">${e(v.date)}</div></div>
-   <div class="abs bp2-vline" style="left:232px"></div><div class="abs bp2-vline" style="left:325px"></div><div class="abs bp2-vline" style="left:415px"></div>
-   <div class="abs bp2-bd"><div class="bp2-lbl">Boarding<i>فتح البوابة</i></div><div class="bp2-val">${e(v.boarding)}</div></div>
-   <div class="abs bp2-gt"><div class="bp2-lbl">Gate<i>البوابة</i></div><div class="bp2-val">${e(v.gate)}</div>${v.terminal?`<small>TERM ${e(v.terminal)}</small>`:''}</div>
-   <div class="abs bp2-st"><div class="bp2-lbl">Seat<i>المقعد</i></div><div class="bp2-val">${e(v.seat)}</div>${v.zone?`<span class="zone">${e(v.zone)}</span>`:''}</div>
-   <div class="abs bp2-fl"><div class="bp2-lbl">Flight<i>الرحلة</i></div><span class="code">${e(v.airCode)}</span><span class="num">${e(v.num)}</span></div>
-   <div class="abs bp2-seq">SEQ-${e(v.seq)}</div>
+   <div class="bp2-hdr"><span class="bp-title">Boarding Pass</span></div>
+   <div class="bp2-name-row"><div class="bp2-name">${e(v.name)}</div><div class="bp2-tkt">${e(v.tkt)}</div></div>
+   <div class="bp2-grid">
+    <div><div class="lbl">Flight</div><div class="val">${e(v.flight)}</div></div>
+    <div><div class="lbl">Date</div><div class="val">${e(v.date)}</div></div>
+    <div><div class="lbl">Class</div><div class="val">${e(v.cls)}</div></div>
+    <div><div class="lbl">Origin</div><div class="val">${e(v.origin)}</div></div>
+    <div><div class="lbl">Destination</div><div class="val">${e(v.dest)}</div></div>
+   </div>
+   <div class="bp2-op">OPERATED BY ${e(v.airline)}</div>
+   <div class="bp2-mid">
+    <div class="bp2-times">
+     <div><div class="lbl">Departs</div><div class="val">${e(v.dep)}</div></div>
+     <div><div class="lbl">Brd Time</div><div class="val">${e(v.boarding)}</div></div>
+    </div>
+    <div class="bp2-seatbox"><div class="sl">Seat</div><div class="sv">${e(v.seat)}</div>${v.cabinTag?`<div class="sc">${e(v.cabinTag)}</div>`:''}</div>
+   </div>
+   <div class="bp2-gate">DEPARTURE GATE — <strong>${e(v.gate)}</strong></div>
+   <div class="bp2-foot">
+    <div class="bp2-docs">${e(v.docs)}<small>${e(v.bcn)}</small></div>
+    <div class="bp2-barcode-h">${tpBpBarcodeSvg(v.etkt||v.flight)}</div>
+    <div class="bp2-bags">BAGS<br><span class="bn">${e(v.bags)}</span></div>
+   </div>
   </div>
   <div class="bp2-stub">
-   <div class="abs bp2-sh"><span class="ar">بطاقة الصعود للطائرة</span><span class="en">Boarding Pass</span></div>
-   <div class="abs bp2-sv">
-    <div>${e(v.cabinUp)}</div><div>${e(v.name)}</div><div class="gap"></div>
-    <div>${e(v.route)}</div><div>${e(v.seat)}${v.zone?' '+e(v.zone):''}</div>
-    <div>${e(v.flight)} ${e(v.date)}</div><div class="gap"></div>
-    <div>ETKT ${e(v.etkt)}</div>${v.pnr?`<div>PNR ${e(v.pnr)}</div>`:''}<div>SEQ NO: ${e(v.seq)}</div>
+   <div class="bp-title">Boarding Pass</div>
+   <div class="bp2-name">${e(v.name)}</div>
+   <div class="bp2-seatbox"><div class="sl">Seat</div><div class="sv">${e(v.seat)}</div>${v.cabinTag?`<div class="sc">${e(v.cabinTag)}</div>`:''}</div>
+   <div class="bp2-stub-grid">
+    <div class="row"><span class="lbl">Flight</span><span class="val">${e(v.flight)}</span></div>
+    <div class="row"><span class="lbl">Date</span><span class="val">${e(v.date)}</span></div>
+    <div class="row"><span class="lbl">Origin</span><span class="val">${e(v.origin)}</span></div>
+    <div class="row"><span class="lbl">Destination</span><span class="val">${e(v.dest)}</span></div>
+    <div class="row"><span class="lbl">Operated by</span><span class="val" style="font-size:9px">${e(v.airline.length>18?v.airline.slice(0,16)+'…':v.airline)}</span></div>
    </div>
+   <div class="bp2-stub-foot"><div>${e(v.bcn)}</div><div>BAGS <span class="bn">${e(v.bags)}</span></div></div>
   </div>
  </div>`;
 }
 function tpFitPasses(){
  document.querySelectorAll('.bp2').forEach(p=>{
   const w=p.parentElement;if(!w)return;
-  const sc=Math.min(1,Math.max(1,w.clientWidth)/700);
+  const sc=Math.min(1,Math.max(0.4,w.clientWidth)/720);
   p.style.transform=sc<1?`scale(${sc})`:'';
-  w.style.height=Math.ceil(300*sc)+'px';
+  w.style.height=Math.ceil(268*sc)+'px';
  });
 }
 (function(){let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{tpFitPasses()}catch(_e){}})};
@@ -12747,64 +12774,57 @@ function tpFitPasses(){
 async function downloadFlightTicketImage(number,fmt){
  const flight=state.flights.find(item=>item.trackingNumber===number)||window.trackRemote;
  if(!flight)return toast('Could not find that flight ticket');
- const v=tpBpData(flight),S=2,PW=700,PH=300,PAD=34,W=PW+PAD*2,H=PH+PAD*2;
+ const v=tpBpData(flight),S=2,PW=720,PH=268,PAD=28,W=PW+PAD*2,H=PH+PAD*2;
  const canvas=document.createElement('canvas');canvas.width=W*S;canvas.height=H*S;
  const c=canvas.getContext('2d');c.scale(S,S);
  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#8a8680');g.addColorStop(.55,'#6f6b66');g.addColorStop(1,'#7d7974');c.fillStyle=g;c.fillRect(0,0,W,H);
- const X=PAD,Y=PAD,MW=540,SW=160;
- c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=22;c.shadowOffsetY=12;
- let mg=c.createLinearGradient(0,Y,0,Y+PH);mg.addColorStop(0,'#f6f5f2');mg.addColorStop(1,'#ebe9e4');c.fillStyle=mg;
- c.beginPath();c.moveTo(X,Y+18);c.lineTo(X+18,Y);c.lineTo(X+MW,Y);c.lineTo(X+MW,Y+PH);c.lineTo(X,Y+PH);c.closePath();c.fill();
- let sg=c.createLinearGradient(0,Y,0,Y+PH);sg.addColorStop(0,'#f1f2f4');sg.addColorStop(1,'#e4e6ea');c.fillStyle=sg;
- c.beginPath();c.rect(X+MW,Y,SW,PH);c.fill();c.restore();
- c.fillStyle='#e8e6e2';[Y,Y+PH].forEach(py=>{c.beginPath();c.arc(X+MW,py,7,0,Math.PI*2);c.fill()});
- c.save();c.strokeStyle='#b4b4b8';c.lineWidth=2;c.setLineDash([1.5,3]);c.beginPath();c.moveTo(X+MW,Y+8);c.lineTo(X+MW,Y+PH-8);c.stroke();c.restore();
- const T=(t,x,y,font,col,al,dir)=>{c.font=font;c.fillStyle=col||'#1c1c1e';c.textAlign=al||'left';c.direction=dir||'ltr';c.textBaseline='alphabetic';c.fillText(String(t),x,y)};
- const MONO='"Courier New",Courier,monospace',SANS='"Helvetica Neue",Helvetica,Arial,sans-serif';
- const sp=(t,x,y,font,ls,col)=>{c.font=font;c.fillStyle=col||'#1d1d20';c.textAlign='left';c.direction='ltr';let cx=x;for(const ch of String(t)){c.fillText(ch,cx,y);cx+=c.measureText(ch).width+ls}};
- /* vertical gate text */
- c.save();c.translate(X+36,Y+173);c.rotate(-Math.PI/2);
- T('Gate closes 20 minutes before departure',0,-3,'600 8.5px '+SANS,'#2a2a2d','center');
- T('تُغلق البوابة قبل موعد الإقلاع بـ 20 دقيقة',0,10,'9px '+SANS,'#2a2a2d','center','rtl');c.restore();
- /* barcode */
- const rows=tpBpBarRows(v.etkt||v.flight,40,46),rh=186/40;c.fillStyle='#111';
- rows.forEach((bars,i)=>bars.forEach(b=>c.fillRect(X+62+b[0],Y+80+i*rh,b[1],rh*.86)));
- /* header */
- T(v.cabinAr,X+124,Y+27,'600 11px '+SANS,'#1c1c1e','left','rtl');T(v.cabinEn,X+124,Y+46,'700 17px '+SANS);
- c.save();const ag=c.createRadialGradient(X+312,Y+27,2,X+319,Y+33,22);ag.addColorStop(0,'#1b3f9a');ag.addColorStop(1,'#0c2468');c.fillStyle=ag;c.beginPath();c.arc(X+319,Y+33,19,0,Math.PI*2);c.fill();c.restore();
- T('track',X+319,Y+31,'700 7.4px '+SANS,'#fff','center');T('port',X+319,Y+39,'700 7.4px '+SANS,'#fff','center');
- let drew=false;
- if(v.logo){await new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const done=()=>res();
-  im.onload=()=>{try{const bw=170,bh=46,r=Math.min(bw/im.width,bh/im.height),w=im.width*r,h=im.height*r;c.save();c.globalCompositeOperation='multiply';c.drawImage(im,X+356+bw-w,Y+10+(bh-h)/2,w,h);c.restore();drew=true}catch(_e){}done()};
-  im.onerror=done;im.src=v.logo;setTimeout(done,1500)})}
- if(!drew)T(v.airline.toUpperCase(),X+526,Y+40,'800 20px '+SANS,'#5c0a33','right');
- c.fillStyle='#d3d1cb';c.fillRect(X+124,Y+64,MW-124,1);
- /* row 1 */
- const lab=(en,ar,x,w,y)=>{T(en,x,y,'9.5px '+SANS,'#222');T(ar,x+w,y,'600 10px '+SANS,'#222','right','rtl')};
- lab('Name of the Passenger','اسم المسافر',X+122,180,Y+86);
- const nm=v.name.length>20?[v.name.slice(0,v.name.lastIndexOf(' ',20)>0?v.name.lastIndexOf(' ',20):20),v.name.slice(v.name.lastIndexOf(' ',20)>0?v.name.lastIndexOf(' ',20)+1:20)]:[v.name];
- nm.forEach((l,i)=>sp(l,X+122,Y+108+i*18,'700 14px '+MONO,1.3));
- lab('Departure','المغادرة',X+310,100,Y+86);sp(v.dep,X+310,Y+110,'700 16px '+MONO,2);
- lab('Date','التاريخ',X+415,115,Y+86);sp(v.date,X+415,Y+110,'700 15px '+MONO,1.3);
- /* row 2 */
- c.fillStyle='#4a4a4e';[232,325,415].forEach(lx=>c.fillRect(X+lx,Y+150,1,90));
- lab('Boarding','فتح البوابة',X+128,100,Y+160);T(v.boarding,X+128,Y+205,'700 27px '+SANS);
- lab('Gate','البوابة',X+238,84,Y+160);T(v.gate,X+238,Y+205,'700 27px '+SANS);if(v.terminal)T('TERM '+v.terminal,X+238,Y+222,'700 9px '+MONO);
- lab('Seat','المقعد',X+331,80,Y+160);T(v.seat,X+331,Y+205,'700 32px '+SANS);if(v.zone)T(v.zone,X+331,Y+226,'700 11px '+SANS);
- lab('Flight','الرحلة',X+421,110,Y+160);T(v.airCode,X+421,Y+190,'700 19px '+SANS);T(v.num,X+421,Y+226,'700 34px '+SANS);
- sp('SEQ-'+v.seq,X+331,Y+270,'700 8.5px '+MONO,.8,'#333');
- /* stub */
- const sx=X+MW+14;
- T('بطاقة الصعود للطائرة',X+PW-12,Y+25,'600 11px '+SANS,'#1c1c1e','right','rtl');T('Boarding Pass',X+PW-12,Y+42,'700 15px '+SANS,'#1c1c1e','right');
- const L=[v.cabinUp,v.name,'',v.route,v.seat+(v.zone?' '+v.zone:''),v.flight+' '+v.date,'','ETKT '+v.etkt].concat(v.pnr?['PNR '+v.pnr]:[]).concat(['SEQ NO: '+v.seq]);
- let ly=Y+88;L.forEach(t=>{if(!t){ly+=5;return}
-  const words=t.split(' ');let line='';words.forEach(w=>{const test=line?line+' '+w:w;c.font='700 11.5px '+MONO;if(c.measureText(test).width+test.length*.4>SW-26&&line){sp(line,sx,ly,'700 11.5px '+MONO,.4,'#222');ly+=15.5;line=w}else line=test});
-  sp(line,sx,ly,'700 11.5px '+MONO,.4,'#222');ly+=15.5});
+ const X=PAD,Y=PAD,MW=520,SW=200;
+ c.save();c.shadowColor='rgba(0,0,0,.38)';c.shadowBlur=18;c.shadowOffsetY=10;
+ c.fillStyle='#fff';c.fillRect(X,Y,PW,PH);c.restore();
+ /* dashed split */
+ c.save();c.strokeStyle='#999';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(X+MW,Y+6);c.lineTo(X+MW,Y+PH-6);c.stroke();c.restore();
+ const T=(t,x,y,font,col,al)=>{c.font=font;c.fillStyle=col||'#111';c.textAlign=al||'left';c.textBaseline='alphabetic';c.fillText(String(t),x,y)};
+ const SANS='Arial,Helvetica,sans-serif',MONO='"Courier New",Courier,monospace';
+ /* MAIN */
+ T('BOARDING PASS',X+MW/2,Y+22,'700 11px '+SANS,'#222','center');
+ T(v.name,X+16,Y+44,'700 15px '+SANS,'#111','left');
+ T(v.tkt,X+MW-16,Y+44,'700 11px '+MONO,'#222','right');
+ const cols=[{l:'FLIGHT',v:v.flight,x:16},{l:'DATE',v:v.date,x:90},{l:'CLASS',v:v.cls,x:160},{l:'ORIGIN',v:v.origin,x:210},{l:'DESTINATION',v:v.dest,x:360}];
+ cols.forEach(col=>{T(col.l,X+col.x,Y+62,'700 8px '+SANS,'#444');T(col.v,X+col.x,Y+78,'700 13px '+MONO,'#111')});
+ T('OPERATED BY '+v.airline,X+16,Y+96,'600 9px '+SANS,'#333');
+ T('DEPARTS',X+16,Y+118,'700 8px '+SANS,'#444');T(v.dep,X+16,Y+138,'700 16px '+MONO);
+ T('BRD TIME',X+110,Y+118,'700 8px '+SANS,'#444');T(v.boarding,X+110,Y+138,'700 16px '+MONO);
+ /* seat box */
+ const sbx=X+MW-90,sby=Y+108;
+ c.strokeStyle='#111';c.lineWidth=1.5;c.strokeRect(sbx,sby,74,58);
+ T('SEAT',sbx+37,sby+14,'700 8px '+SANS,'#333','center');
+ T(v.seat,sbx+37,sby+42,'800 28px '+SANS,'#111','center');
+ if(v.cabinTag){c.strokeRect(sbx+14,sby+46,46,12);T(v.cabinTag,sbx+37,sby+56,'700 9px '+SANS,'#111','center')}
+ T('DEPARTURE GATE — '+v.gate,X+16,Y+168,'600 10px '+SANS,'#222');
+ T(v.docs,X+16,Y+PH-48,'800 18px '+SANS);T(v.bcn,X+16,Y+PH-34,'700 9px '+SANS,'#444');
+ /* barcode horizontal */
+ const rows=tpBpBarRows(v.etkt||v.flight,28,260),rh=42/28;
+ c.fillStyle='#111';
+ rows.forEach((bars,i)=>bars.forEach(b=>c.fillRect(X+100+b[0],Y+PH-52+i*rh,b[1],rh*.92)));
+ T('BAGS',X+MW-16,Y+PH-48,'700 9px '+SANS,'#222','right');T(v.bags,X+MW-16,Y+PH-32,'700 12px '+MONO,'#111','right');
+ /* STUB */
+ const sx=X+MW;
+ T('BOARDING PASS',sx+SW/2,Y+22,'700 10px '+SANS,'#222','center');
+ T(v.name,sx+14,Y+42,'700 12px '+SANS);
+ c.strokeRect(sx+60,Y+52,80,56);
+ T('SEAT',sx+100,Y+66,'700 8px '+SANS,'#333','center');
+ T(v.seat,sx+100,Y+94,'800 26px '+SANS,'#111','center');
+ if(v.cabinTag){c.strokeRect(sx+72,Y+98,56,12);T(v.cabinTag,sx+100,Y+108,'700 9px '+SANS,'#111','center')}
+ const stubRows=[['FLIGHT',v.flight],['DATE',v.date],['ORIGIN',v.origin],['DESTINATION',v.dest],['OPERATED BY',v.airline.length>16?v.airline.slice(0,14)+'…':v.airline]];
+ stubRows.forEach((r,i)=>{T(r[0],sx+14,Y+132+i*18,'700 8px '+SANS,'#555');T(r[1],sx+SW-14,Y+132+i*18,'700 11px '+MONO,'#111','right')});
+ T(v.bcn,sx+14,Y+PH-28,'700 10px '+MONO);T('BAGS  '+v.bags,sx+SW-14,Y+PH-28,'700 10px '+SANS,'#222','right');
  if(fmt==='pdf')return tpSaveCanvasPdf(canvas,'boarding-pass-'+(flight.trackingNumber||'ticket'));
  if(fmt==='share')return tpShareCanvas(canvas,'boarding-pass-'+(flight.trackingNumber||'ticket'),'Boarding pass '+(flight.flightNo||''),flight.trackingNumber);
  const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(!blob)return toast('Could not create the ticket image');
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`boarding-pass-${flight.trackingNumber||'ticket'}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Ticket image downloaded');
 }
+
+
 
 
 /* ===== Nbatools e-ticket: data, markup, image / PDF / share ===== */
