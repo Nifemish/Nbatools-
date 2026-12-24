@@ -10569,9 +10569,18 @@ function tpAirportLabel(a){return a.code+' · '+a.city;}
 function tpFindAirport(text){
   const t=String(text||'').trim();if(!t)return null;
   const m=t.match(/^([A-Za-z]{3})\s*(?:·|—|-|,|\(|$)/);
-  if(m){const a=TP_AIRPORTS.find(function(x){return x.code===m[1].toUpperCase();});if(a)return a;}
+  if(m){const a=TP_AIRPORTS.find(function(x){return x.code===m[1].toUpperCase();});const own=t.match(/^[A-Za-z]{3}\s*·\s*(.+)$/);if(a&&(!own||own[1].trim().toLowerCase()===a.city.toLowerCase()))return a;}
   const low=t.toLowerCase();
   return TP_AIRPORTS.find(function(x){return x.city.toLowerCase()===low;})||null;
+}
+/* Listed airport if it matches exactly, otherwise keep exactly what the user typed */
+function tpPlace(text){
+  const t=String(text||'').trim();if(t.length<2)return null;
+  const a=tpFindAirport(t);if(a)return a;
+  const own=t.match(/^([A-Za-z]{3})\s*·\s*(.+)$/);
+  const city=own?own[2].trim():t;
+  const code=own?own[1].toUpperCase():city.replace(/[^\p{L}]/gu,'').slice(0,3).toUpperCase().padEnd(3,'X');
+  return {code:code,city:city,name:city,country:'',region:'',lat:NaN,lon:NaN,tz:NaN,custom:true};
 }
 function tpAirportSearch(q){
   q=String(q||'').trim().toLowerCase();
@@ -10598,7 +10607,7 @@ function tpMidpoint(a,b){
 /* ----- airport suggestion dropdown (works on any input marked data-tpap) ----- */
 function tpapList(input){return input.parentElement&&input.parentElement.querySelector('.tpap-list');}
 function tpapSync(input){
-  const wrap=input.parentElement;const a=tpFindAirport(input.value);
+  const wrap=input.parentElement;const a=tpPlace(input.value);
   if(wrap)wrap.classList.toggle('ok',!!a);
   if(a){input.dataset.code=a.code;}else{delete input.dataset.code;}
 }
@@ -10606,13 +10615,15 @@ function tpapRender(input){
   const ul=tpapList(input);if(!ul)return;
   const q=input.value.trim();const items=tpAirportSearch(q);
   const head=q?'':'<li class="head" role="presentation">Popular airports</li>';
-  ul.innerHTML=head+(items.length?items.map(function(a,i){
-    return '<li role="option" data-code="'+esc(a.code)+'" class="'+(i===0?'on':'')+'"><b>'+esc(a.code)+'</b><span><strong>'+esc(a.city)+'</strong><small>'+esc(a.name)+' · '+esc(a.country)+'</small></span></li>';
-  }).join(''):'<li class="none" role="presentation">No matching airport. Try a city name or a 3-letter code.</li>');
+  const own=q.length>1&&!tpFindAirport(q)?'<li role="option" data-code="__custom" class="on"><b>✎</b><span><strong>Use “'+esc(q)+'”</strong><small>Keep what I typed</small></span></li>':'';
+  ul.innerHTML=head+own+(items.length?items.map(function(a,i){
+    return '<li role="option" data-code="'+esc(a.code)+'" class="'+(!own&&i===0?'on':'')+'"><b>'+esc(a.code)+'</b><span><strong>'+esc(a.city)+'</strong><small>'+esc(a.name)+' · '+esc(a.country)+'</small></span></li>';
+  }).join(''):own?'':'<li class="none" role="presentation">Type a city or airport.</li>');
   ul.hidden=false;input.setAttribute('aria-expanded','true');
 }
 function tpapClose(input){const ul=tpapList(input);if(ul)ul.hidden=true;input.setAttribute('aria-expanded','false');}
 function tpapPick(input,code){
+  if(code==='__custom'){tpapSync(input);tpapClose(input);try{input.dispatchEvent(new Event('change',{bubbles:true}));}catch(_e){}return;}
   const a=TP_AIRPORTS.find(function(x){return x.code===code;});if(!a)return;
   input.value=tpAirportLabel(a);tpapSync(input);tpapClose(input);
   try{input.dispatchEvent(new Event('change',{bubbles:true}));}catch(_e){}
@@ -10635,7 +10646,7 @@ if(!window.__tpapBound){
   });
 }
 function tpapField(id,label,value){
-  return '<div class="field" style="margin:0"><label for="'+id+'">'+label+'</label><div class="tpap'+(tpFindAirport(value)?' ok':'')+'"><input id="'+id+'" data-tpap role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+id+'_list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="City or airport, e.g. Lagos or LOS" value="'+esc(value||'')+'"><ul class="tpap-list" id="'+id+'_list" role="listbox" hidden></ul></div></div>';
+  return '<div class="field" style="margin:0"><label for="'+id+'">'+label+'</label><div class="tpap'+(tpPlace(value)?' ok':'')+'"><input id="'+id+'" data-tpap role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+id+'_list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="City or airport, e.g. Lagos or LOS" value="'+esc(value||'')+'"><ul class="tpap-list" id="'+id+'_list" role="listbox" hidden></ul></div></div>';
 }
 
 /* ----- route geometry now uses the real airport positions ----- */
@@ -10761,7 +10772,7 @@ function fbPickAirlines(o,d,km){
 }
 function fbFmtDur(min){return Math.floor(min/60)+'h '+String(min%60).padStart(2,'0')+'m';}
 function fbBuildFlights(o,d,date,cabin){
-  const km=tpKm(o,d);
+  const km=tpKm(o,d)||5000; /* estimate when a typed place has no coordinates */
   const airlines=fbPickAirlines(o,d,km);
   const slots=['05:50','08:10','10:35','13:20','16:45','20:15','23:05'];
   const mult={'Economy':1,'Premium Economy':1.55,'Business':3.3,'First':5.4}[cabin]||1;
@@ -10772,7 +10783,7 @@ function fbBuildFlights(o,d,date,cabin){
     const oneStop=km>10500||(km>2500&&i%3===2);
     const block=Math.round(km/speed*60+40+(oneStop?110:0));
     const depMin=(+dep.slice(0,2))*60+(+dep.slice(3));
-    const arrAbs=depMin+block+Math.round((d.tz-o.tz)*60);
+    const arrAbs=depMin+block+(Math.round((d.tz-o.tz)*60)||0);
     const dayOff=Math.floor(arrAbs/1440);const arrMin=((arrAbs%1440)+1440)%1440;
     const arr=String(Math.floor(arrMin/60)).padStart(2,'0')+':'+String(arrMin%60).padStart(2,'0');
     const brand=resolveAirlineBrand(air);
@@ -10962,14 +10973,14 @@ function fbPaxChange(key,delta){
   const el=document.getElementById('fb_pax_'+key);if(el)el.textContent=String(p[key]);
 }
 function fbCabinSelected(){const c=document.querySelector('input[name="fb_cabin"]:checked');return c?c.value:'Economy';}
-function fbParseAirport(v){const a=tpFindAirport(v);if(a)return {code:a.code,city:a.city};const p=String(v||'').split('·');return {code:(p[0]||v||'').trim().toUpperCase(),city:(p[1]||p[0]||v||'').trim()};}
+function fbParseAirport(v){const a=tpPlace(v);if(a)return {code:a.code,city:a.city};const p=String(v||'').split('·');return {code:(p[0]||v||'').trim().toUpperCase(),city:(p[1]||p[0]||v||'').trim()};}
 function fbSearchFlights(){
   const oi=document.getElementById('fb_origin'),di=document.getElementById('fb_dest');
   const date=(document.getElementById('fb_date')||{}).value||'';
-  const o=tpFindAirport(oi&&oi.value),d=tpFindAirport(di&&di.value);
-  if(!o){oi&&oi.focus();return toast('Choose the departure airport from the suggestions');}
-  if(!d){di&&di.focus();return toast('Choose the destination airport from the suggestions');}
-  if(o.code===d.code)return toast('Origin and destination must be different');
+  const o=tpPlace(oi&&oi.value),d=tpPlace(di&&di.value);
+  if(!o){oi&&oi.focus();return toast('Enter the departure city or airport');}
+  if(!d){di&&di.focus();return toast('Enter the destination city or airport');}
+  if(tpAirportLabel(o).toLowerCase()===tpAirportLabel(d).toLowerCase())return toast('Origin and destination must be different');
   if(!date)return toast('Choose a departure date');
   if(date<fbToday())return toast('Departure date cannot be in the past');
   oi.value=tpAirportLabel(o);di.value=tpAirportLabel(d);tpapSync(oi);tpapSync(di);
@@ -11177,7 +11188,7 @@ async function updateFlightPayment(number){
 }
 function flightBookReturn(number){
   const f=state.flights.find(function(i){return i.trackingNumber===number;});if(!f)return;
-  const o=tpFindAirport(f.originCode),d=tpFindAirport(f.destinationCode);
+  const o=tpPlace(f.originCode+' · '+f.origin),d=tpPlace(f.destinationCode+' · '+f.destination);
   window.fbState.prefill={origin:d?tpAirportLabel(d):'',dest:o?tpAirportLabel(o):''};
   nav('create-flight');
 }
@@ -27938,7 +27949,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
       <input class="tpa-in" id="tpa-in" type="text" maxlength="1000" placeholder="Message Zara…" aria-label="Message">
       <button class="tpa-send" id="tpa-send" type="submit" aria-label="Send"><svg class="tpa-i"><use href="#tpa-arrow"/></svg></button>
     </form>
-    <div class="tpa-foot">AI can make mistakes. Verify important details. <span style="opacity:.4;font-size:11px">· build 16</span></div>
+    <div class="tpa-foot">AI can make mistakes. Verify important details. <span style="opacity:.4;font-size:11px">· build 17</span></div>
   </div>
 
   <button class="tpa-fab" id="tpa-fab" aria-label="Open Zara, NBATOOLS AI assistant" type="button">
@@ -29700,7 +29711,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
         else session.data.cabin='Economy';
       } else if(s.key==='from'||s.key==='to'){
         var ap=resolveAirport(val);
-        if(!ap){ addMsg('assistant',"I couldn't find that airport. Try a city name or a 3-letter code, like **Lagos** or **LOS**."); return; }
+        if(!ap){ addMsg('assistant',"Please type a city, state or airport, like **Virginia** or **LOS**."); return; }
         if(s.key==='to' && session.data.from && session.data.from===tpAirportLabel(ap)){ addMsg('assistant',"The departure and arrival can't be the same airport. Where are they flying **to**?"); return; }
         session.data[s.key]=tpAirportLabel(ap);
       } else if(s.key==='date'){
@@ -29931,7 +29942,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
 
   function resolveAirport(text){
     var t=String(text||'').trim(); if(!t) return null;
-    try{ var a=tpFindAirport(t); if(a) return a; var l=tpAirportSearch(t); return (l&&l[0])||null; }catch(e){ return null; }
+    try{ var a=tpFindAirport(t)||TP_AIRPORTS.find(function(x){ return x.name.toLowerCase()===t.toLowerCase(); }); return a||tpPlace(t); }catch(e){ return null; }
   }
   function isoOf(dt){ return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
   function parseFlightDate(v){
@@ -29977,7 +29988,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     return out;
   }
   function flightOptions(d){
-    var o=tpFindAirport(d.from), a=tpFindAirport(d.to);
+    var o=tpPlace(d.from), a=tpPlace(d.to);
     if(!o||!a) return [];
     var list=fbBuildFlights(o,a,d.date,d.cabin||'Economy')||[];
     if(d.airline && !isSkip(d.airline) && !/^any$/i.test(d.airline)){
@@ -33056,7 +33067,7 @@ html body #tpa-call-btn{display:inline-flex!important;visibility:visible!importa
     } else if(session.task==='flight'){
       if(key==='cabin'){ var cb=/first/.test(low)?'First':/business/.test(low)?'Business':/premium/.test(low)?'Premium Economy':/econom/.test(low)?'Economy':null; if(!cb) return {ok:false,msg:"Which cabin: **Economy, Premium Economy, Business** or **First**?"}; return {ok:true,value:cb}; }
       if(key==='from'||key==='to'){
-        var ap=resolveAirport(v); if(!ap) return {ok:false,msg:"I couldn't find that airport. Try a city name or a 3-letter code, like **Lagos** or **LOS**."};
+        var ap=resolveAirport(v); if(!ap) return {ok:false,msg:"Please type a city, state or airport, like **Virginia** or **LOS**."};
         var lbl=tpAirportLabel(ap), other=key==='from'?d.to:d.from;
         if(other&&other===lbl) return {ok:false,msg:"The departure and arrival can't be the same airport."};
         return {ok:true,value:lbl};
