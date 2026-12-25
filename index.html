@@ -11202,6 +11202,50 @@ async function updateFlightPayment(number){
   f.payment=Object.assign({},f.payment||{},{status:(document.getElementById('fn_paystatus')||{}).value||'paid',reference:((document.getElementById('fn_payref')||{}).value||'').trim()});
   save();await persistCloudRecord(f,'flight');toast('Payment details saved');render();
 }
+async function updateFlightDetails(number){
+  const f=state.flights.find(function(i){return i.trackingNumber===number;});if(!f)return toast('Flight record not found');
+  const g=function(id){return (document.getElementById(id)||{});};
+  const name=(g('fd_passenger').value||'').trim();
+  const origin=(g('fd_origin').value||'').trim();
+  const dest=(g('fd_dest').value||'').trim();
+  const originCode=(g('fd_origin_code').value||'').trim().toUpperCase();
+  const destCode=(g('fd_dest_code').value||'').trim().toUpperCase();
+  const date=(g('fd_date').value||'').trim();
+  const time=(g('fd_time').value||'').trim();
+  const fareRaw=(g('fd_fare').value||'').trim();
+  const fare=fareRaw===''?null:Number(fareRaw);
+  if(!name)return toast('Passenger name is required');
+  if(!origin)return toast('Origin is required');
+  if(!dest)return toast('Destination is required');
+  if(!date)return toast('Date is required');
+  if(!time)return toast('Time is required');
+  if(fare!=null&&(!Number.isFinite(fare)||fare<0))return toast('Enter a valid fare amount');
+  f.passenger=name;
+  if(f.passengers&&f.passengers.length){f.passengers[0]=Object.assign({},f.passengers[0],{name:name});}
+  else f.passengers=[{name:name,type:'Adult'}];
+  f.origin=origin;f.destination=dest;
+  if(originCode)f.originCode=originCode;
+  if(destCode)f.destinationCode=destCode;
+  f.date=date;f.time=time;f.departure=date+'T'+time;
+  if(fare!=null){
+    f.fare=fare;
+    f.pricing=Object.assign({},f.pricing||{},{farePerTraveller:fare,currency:(f.pricing&&f.pricing.currency)||'USD'});
+    const pax=(f.passengers&&f.passengers.length)||1;
+    const taxes=Number((f.pricing&&f.pricing.taxes)||0)||0;
+    const extras=Number((f.pricing&&f.pricing.extras)||0)||0;
+    f.pricing.fareTotal=fare*pax;
+    f.pricing.total=fare*pax+taxes+extras;
+  }
+  // rebuild route stops if origin/dest changed
+  try{
+    if(typeof buildFlightRouteStops==='function'){
+      f.routeStops=buildFlightRouteStops((f.originCode?f.originCode+' · ':'')+f.origin,(f.destinationCode?f.destinationCode+' · ':'')+f.destination);
+    }
+  }catch(e){}
+  f.events=f.events||[];
+  f.events.push({status:f.status,location:f.currentLocation||f.origin||'',description:'Ticket details updated (name, route, schedule, fare)',time:new Date().toLocaleString(),timestamp:new Date().toISOString()});
+  save();await persistCloudRecord(f,'flight');toast('Flight details updated');render();
+}
 function flightBookReturn(number){
   const f=state.flights.find(function(i){return i.trackingNumber===number;});if(!f)return;
   const o=tpPlace(f.originCode+' · '+f.origin),d=tpPlace(f.destinationCode+' · '+f.destination);
@@ -12653,7 +12697,25 @@ function flightTicketPanel(f,showOwner){
  <div class="flight-output-actions"><div class="action-group"><button class="btn btn-primary" onclick="copyText('${escJs(f.trackingNumber)}')">Copy tracking</button><button class="btn btn-soft" onclick="shareRecord('${escJs(f.trackingNumber)}')">Share link</button></div><div class="action-group"><button class="btn btn-outline" onclick="window.print()">Print ticket</button><button class="btn btn-accent" onclick="downloadFlightTicketImage('${escJs(f.trackingNumber)}')">Download image</button></div></div>
  ${routeMapCardHtml('flight-map-'+String(f.trackingNumber||'record').replace(/[^a-zA-Z0-9]/g,''),(f.routeStops&&f.routeStops.length?f.routeStops:buildFlightRouteStops(f.origin,f.destination)),f.currentLocationId||'',flightMapLocationOf(f),'Live flight route',`${esc(f.airline||'Airline')} · ${esc(f.flightNo||'Flight')}`)}
  ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Flight movement</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update the public tracking timeline without changing the ticket details.</p></div>${flightStatusBadge(f.status)}</div><div class="grid two" style="margin-top:18px"><div class="field"><label>PROGRESSION</label><select id="flight_progression">${FLIGHT_STATUS_FLOW.map(status=>`<option value="${esc(status)}"${status===f.status?' selected':''}>${esc(status)}</option>`).join('')}</select></div><div class="field"><label>CURRENT LOCATION</label><select id="flight_route_stop">${flightRouteOptionsHtml(f.routeStops||buildFlightRouteStops(f.origin,f.destination),f.currentLocationId||'')}</select></div></div><input id="flight_custom_location" style="margin-top:0" value="${esc(latest?.location||f.currentLocation||'')}" placeholder="Custom movement label (optional)"><div class="grid two" style="margin-top:15px"><div class="field"><label>LATITUDE <span class="muted">(-90 TO 90)</span></label><input id="flight_latitude" type="number" step="any" min="-90" max="90" value="${esc(flightMapLocationOf(f)?.latitude??'')}" placeholder="6.5244"></div><div class="field"><label>LONGITUDE <span class="muted">(-180 TO 180)</span></label><input id="flight_longitude" type="number" step="any" min="-180" max="180" value="${esc(flightMapLocationOf(f)?.longitude??'')}" placeholder="3.3792"></div></div><div class="owner-actions"><button class="btn btn-soft" onclick="useCurrentLocation('flight_latitude','flight_longitude')">◉ Use my location</button><button class="btn btn-accent" onclick="updateFlightMovement('${escJs(f.trackingNumber)}')">Update movement →</button></div></div>`:''}
- ${owner?flightControlsHtml(f):''}
+ ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Edit ticket details</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update passenger name, route, schedule and fare. Changes apply to the ticket and public tracking page.</p></div></div>
+<div class="grid two" style="margin-top:18px">
+ <div class="field"><label>PASSENGER NAME</label><input id="fd_passenger" value="${esc(f.passenger||'')}" placeholder="Full name as on ID"></div>
+ <div class="field"><label>FARE PER ADULT</label><input id="fd_fare" type="number" min="0" step="0.01" value="${esc(f.fare!=null?f.fare:(f.pricing&&f.pricing.farePerTraveller!=null?f.pricing.farePerTraveller:''))}" placeholder="0.00"></div>
+</div>
+<div class="grid two" style="margin-top:12px">
+ <div class="field"><label>ORIGIN CITY</label><input id="fd_origin" value="${esc(f.origin||'')}" placeholder="City name"></div>
+ <div class="field"><label>ORIGIN CODE</label><input id="fd_origin_code" value="${esc(f.originCode||'')}" placeholder="e.g. SAT" maxlength="4" style="text-transform:uppercase"></div>
+</div>
+<div class="grid two" style="margin-top:12px">
+ <div class="field"><label>DESTINATION CITY</label><input id="fd_dest" value="${esc(f.destination||'')}" placeholder="City name"></div>
+ <div class="field"><label>DESTINATION CODE</label><input id="fd_dest_code" value="${esc(f.destinationCode||'')}" placeholder="e.g. IAD" maxlength="4" style="text-transform:uppercase"></div>
+</div>
+<div class="grid two" style="margin-top:12px">
+ <div class="field"><label>DATE</label><input id="fd_date" type="date" value="${esc(f.date||'')}"></div>
+ <div class="field"><label>TIME</label><input id="fd_time" type="time" value="${esc((f.time||'').slice(0,5))}"></div>
+</div>
+<div class="owner-actions"><button class="btn btn-accent" onclick="updateFlightDetails('${escJs(f.trackingNumber)}')">Save ticket details →</button></div></div>`:''}
+${owner?flightControlsHtml(f):''}
  ${flightTimelineMarkup(f)}
  ${owner?`<div class="card flight-share-card"><p>Share this read-only tracking link</p><div class="share-center-row"><button class="btn btn-soft" onclick="copyShareLink('${escJs(f.trackingNumber)}')">Copy link</button><button class="share-icon-btn" title="Share on WhatsApp" onclick="shareWhatsApp('${escJs(f.trackingNumber)}')">✆</button><button class="share-icon-btn" title="Share by email" onclick="shareEmail('${escJs(f.trackingNumber)}')">✉</button><button class="share-icon-btn" title="Share by SMS" onclick="shareSMS('${escJs(f.trackingNumber)}')">✎</button></div></div>`:''}
  <div class="card pad"><div class="flight-fact-grid"><div class="flight-fact"><small>Airline</small><strong>${esc(f.airline||'—')}</strong></div><div class="flight-fact"><small>Passenger</small><strong>${esc(f.passenger||'—')}</strong></div><div class="flight-fact"><small>Class</small><strong>${esc(f.cabin||'Economy')}</strong></div><div class="flight-fact"><small>Boarding group</small><strong>${esc(f.boardingGroup||'—')}</strong></div><div class="flight-fact"><small>Sequence</small><strong>${esc(vm.sequence)}</strong></div><div class="flight-fact"><small>ET / ticket number</small><strong>${esc(vm.etNo)}</strong></div></div></div>
@@ -13336,7 +13398,21 @@ function shipmentDetailPanel(s,showOwner){
   ${s.description?`<p class="muted" style="font-size:13px;margin-top:16px;line-height:1.5">${esc(s.description)}</p>`:''}
  </div>
  <div class="flight-output-actions"><div class="action-group"><button class="btn btn-primary" onclick="copyText('${escJs(s.trackingNumber)}')">Copy tracking</button><button class="btn btn-soft" onclick="shareRecord('${escJs(s.trackingNumber)}')">Share link</button></div><div class="action-group"><button class="btn btn-outline" onclick="window.print()">Print</button></div></div>
- ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Shipment movement</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update the public tracking timeline without changing the package details.</p></div>${shipmentStatusBadge(s.status)}</div><div class="grid two" style="margin-top:18px"><div class="field"><label>PROGRESSION</label><select id="ship_progression">${SHIPMENT_STATUS_FLOW.map(status=>`<option value="${esc(status)}"${status===s.status?' selected':''}>${esc(status)}</option>`).join('')}</select></div><div class="field"><label>CURRENT LOCATION</label><input id="ship_location" value="${esc(s.currentLocation||latest?.location||s.origin||'')}" placeholder="Facility or city"></div></div><div class="grid two" style="margin-top:12px"><div class="field"><label>PAYMENT STATUS</label><select id="own_pay_status">${['Unpaid','Pending','Paid','Partially paid','Pay on delivery'].map(x=>`<option${x===(s.payment&&s.payment.status)?' selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>NOTICE SEVERITY</label><select id="own_nt_sev">${['info','warning','critical'].map(x=>`<option value="${x}"${x===((s.notice&&s.notice.severity)||'warning')?' selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></div></div><label class="pm-check"><input type="checkbox" id="own_nt_on"${s.notice&&s.notice.enabled?' checked':''}> Show operator notice on the public tracking page</label><div class="field"><input id="own_nt_title" maxlength="80" placeholder="Notice title" value="${esc((s.notice&&s.notice.title)||'')}"></div><div class="field"><textarea id="own_nt_msg" maxlength="400" placeholder="Notice message">${esc((s.notice&&s.notice.message)||'')}</textarea></div><div class="owner-actions"><button class="btn btn-accent" onclick="updateShipmentMovement('${escJs(s.trackingNumber)}')">Update movement →</button></div></div>`:''}
+ ${owner?`<div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Shipment movement</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update the public tracking timeline without changing the package details.</p></div>${shipmentStatusBadge(s.status)}</div><div class="grid two" style="margin-top:18px"><div class="field"><label>PROGRESSION</label><select id="ship_progression">${SHIPMENT_STATUS_FLOW.map(status=>`<option value="${esc(status)}"${status===s.status?' selected':''}>${esc(status)}</option>`).join('')}</select></div><div class="field"><label>CURRENT LOCATION</label><input id="ship_location" value="${esc(s.currentLocation||latest?.location||s.origin||'')}" placeholder="Facility or city"></div></div><div class="grid two" style="margin-top:12px"><div class="field"><label>PAYMENT STATUS</label><select id="own_pay_status">${['Unpaid','Pending','Paid','Partially paid','Pay on delivery'].map(x=>`<option${x===(s.payment&&s.payment.status)?' selected':''}>${x}</option>`).join('')}</select></div><div class="field"><label>NOTICE SEVERITY</label><select id="own_nt_sev">${['info','warning','critical'].map(x=>`<option value="${x}"${x===((s.notice&&s.notice.severity)||'warning')?' selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></div></div><label class="pm-check"><input type="checkbox" id="own_nt_on"${s.notice&&s.notice.enabled?' checked':''}> Show operator notice on the public tracking page</label><div class="field"><input id="own_nt_title" maxlength="80" placeholder="Notice title" value="${esc((s.notice&&s.notice.title)||'')}"></div><div class="field"><textarea id="own_nt_msg" maxlength="400" placeholder="Notice message">${esc((s.notice&&s.notice.message)||'')}</textarea></div><div class="owner-actions"><button class="btn btn-accent" onclick="updateShipmentMovement('${escJs(s.trackingNumber)}')">Update movement →</button></div></div>
+ <div class="card flight-owner-panel"><div class="section-row" style="margin:0"><div><h3>Edit shipment details</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Update package name, origin, destination, fare, date and time. Changes apply to the record and public tracking page.</p></div></div>
+ <div class="grid two" style="margin-top:18px">
+  <div class="field"><label>PACKAGE / PRODUCT NAME</label><input id="sd_name" value="${esc(s.productName||'')}" placeholder="Package description"></div>
+  <div class="field"><label>FARE / PRICE</label><input id="sd_fare" type="number" min="0" step="0.01" value="${esc(s.fare!=null?s.fare:(s.fee!=null?s.fee:(s.price!=null?s.price:(s.pricing&&s.pricing.total!=null?s.pricing.total:''))))}" placeholder="0.00"></div>
+ </div>
+ <div class="grid two" style="margin-top:12px">
+  <div class="field"><label>ORIGIN</label><input id="sd_origin" value="${esc(s.origin||'')}" placeholder="City or address"></div>
+  <div class="field"><label>DESTINATION</label><input id="sd_dest" value="${esc(s.destination||'')}" placeholder="City or address"></div>
+ </div>
+ <div class="grid two" style="margin-top:12px">
+  <div class="field"><label>DATE</label><input id="sd_date" type="date" value="${esc(s.date||(s.shippedAt?String(s.shippedAt).slice(0,10):'')||'')}"></div>
+  <div class="field"><label>TIME</label><input id="sd_time" type="time" value="${esc((s.time||(s.shippedAt&&String(s.shippedAt).includes('T')?String(s.shippedAt).split('T')[1].slice(0,5):'')||'').slice(0,5))}"></div>
+ </div>
+ <div class="owner-actions"><button class="btn btn-accent" onclick="updateShipmentDetails('${escJs(s.trackingNumber)}')">Save shipment details →</button></div></div>`:''}
  <div class="card pad shipment-receipt-launch" style="margin-top:0"><div class="section-row" style="margin:0"><div><h3>Delivery receipt</h3><p class="muted" style="font-size:12px;margin:5px 0 0">Open the original Nbatools shipment receipt layout in a separate receipt page.</p></div><a class="btn btn-accent" href="#/shipment-receipt/${encodeURIComponent(s.trackingNumber)}">${icon('file-text')} Open Shipment Receipt</a></div></div>
  ${shipmentTimelineMarkup(s)}
  </div>`;
@@ -13370,6 +13446,44 @@ async function updateShipmentMovement(number){
  toast('Shipment movement updated'+mailNote);
  render();
 }
+async function updateShipmentDetails(number){
+  const shipment=state.shipments.find(item=>item.trackingNumber===number);
+  if(!shipment)return toast('Shipment record not found');
+  const g=function(id){return (document.getElementById(id)||{});};
+  const name=(g('sd_name').value||'').trim();
+  const origin=(g('sd_origin').value||'').trim();
+  const dest=(g('sd_dest').value||'').trim();
+  const fareRaw=(g('sd_fare').value||'').trim();
+  const fare=fareRaw===''?null:Number(fareRaw);
+  const date=(g('sd_date').value||'').trim();
+  const time=(g('sd_time').value||'').trim();
+  if(!name)return toast('Package / product name is required');
+  if(!origin)return toast('Origin is required');
+  if(!dest)return toast('Destination is required');
+  if(fare!=null&&(!Number.isFinite(fare)||fare<0))return toast('Enter a valid fare amount');
+  shipment.productName=name;
+  shipment.origin=origin;
+  shipment.destination=dest;
+  if(date)shipment.date=date;
+  if(time)shipment.time=time;
+  if(date||time){
+    const d=date||shipment.date||'';
+    const t=time||shipment.time||'';
+    if(d)shipment.shippedAt=d+(t?('T'+t):'');
+  }
+  if(fare!=null){
+    shipment.fare=fare;
+    shipment.price=fare;
+    shipment.fee=fare;
+    if(shipment.pricing){shipment.pricing.total=fare;shipment.pricing.base=fare;}
+    else shipment.pricing={total:fare,base:fare,currency:(shipment.currency||'USD')};
+    if(shipment.payment)shipment.payment.amount=fare;
+  }
+  shipment.events=shipment.events||[];
+  shipment.events.push({status:shipment.status,location:shipment.currentLocation||shipment.origin||'',description:'Shipment details updated (name, route, schedule, fare)',time:new Date().toLocaleString(),timestamp:new Date().toISOString()});
+  save();await persistCloudRecord(shipment,'shipment');toast('Shipment details updated');render();
+}
+
 function copyText(t){navigator.clipboard?.writeText(t);toast('Tracking number copied')}
 const TRACKING_APP_ORIGIN='https://trackport.cc.cd';
 function shareUrl(t){const id=encodeURIComponent(String(t||''));return TRACKING_APP_ORIGIN+'/?track='+id+'#/track/'+id}
