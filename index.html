@@ -10420,6 +10420,7 @@ PHL|Philadelphia|Philadelphia Intl|United States|NA|39.8744|-75.2424|-5
 BWI|Baltimore|Baltimore/Washington Intl|United States|NA|39.1754|-76.6683|-5
 IAD|Washington|Washington Dulles Intl|United States|NA|38.9531|-77.4565|-5
 DCA|Washington|Ronald Reagan National|United States|NA|38.8512|-77.0402|-5
+SAT|San Antonio|San Antonio Intl|United States|NA|29.5337|-98.4698|-6
 SAN|San Diego|San Diego Intl|United States|NA|32.7338|-117.1933|-8
 HNL|Honolulu|Daniel K. Inouye Intl|United States|NA|21.3187|-157.9224|-10
 ANC|Anchorage|Ted Stevens Anchorage Intl|United States|NA|61.1743|-149.9962|-9
@@ -10566,8 +10567,23 @@ function tpFindAirport(text){
   const t=String(text||'').trim();if(!t)return null;
   const m=t.match(/^([A-Za-z]{3})\s*(?:·|—|-|,|\(|$)/);
   if(m){const a=TP_AIRPORTS.find(function(x){return x.code===m[1].toUpperCase();});const own=t.match(/^[A-Za-z]{3}\s*·\s*(.+)$/);if(a&&(!own||own[1].trim().toLowerCase()===a.city.toLowerCase()))return a;}
-  const low=t.toLowerCase();
-  return TP_AIRPORTS.find(function(x){return x.city.toLowerCase()===low;})||null;
+  const typed=(t.match(/^[A-Za-z]{3}\s*·\s*(.+)$/)||[0,t])[1];
+  const low=typed.trim().toLowerCase();
+  const exact=TP_AIRPORTS.find(function(x){return x.city.toLowerCase()===low||x.name.toLowerCase()===low;});
+  if(exact)return exact;
+  /* "Dulles international airport Virginia", "Lagos airport", "Heathrow" */
+  const words=function(v){return String(v).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(function(w){return w&&!/^(international|intl|airport|regional|municipal|national|field)$/.test(w);});};
+  const have=words(low);
+  const plain=have.join(' ');
+  const byCity=TP_AIRPORTS.find(function(x){return words(x.city).join(' ')===plain;});
+  if(byCity)return byCity;
+  let best=null,score=0;
+  TP_AIRPORTS.forEach(function(x){
+    const city=words(x.city),own=words(x.name).filter(function(w){return city.indexOf(w)<0;});
+    const n=own.join('').length;
+    if(n>=4&&n>score&&own.every(function(w){return have.indexOf(w)>-1;})){best=x;score=n;}
+  });
+  return best;
 }
 /* Listed airport if it matches exactly, otherwise keep exactly what the user typed */
 function tpPlace(text){
@@ -10754,12 +10770,16 @@ function fbHash(s){let h=0;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)-h+s.
 function fbPickAirlines(o,d,km){
   let pool=[];
   if(o.country==='Nigeria'&&d.country==='Nigeria')pool=['Air Peace','Arik Air','Nbatools Air'];
+  else if(o.country==='United States'&&d.country==='United States'){
+    pool=['American Airlines','Delta Air Lines','United Airlines','Southwest Airlines','JetBlue Airways'];
+  }
   else{
     pool=(FB_REGION_AIRLINES[o.region]||[]).concat(FB_REGION_AIRLINES[d.region]||[]);
     if(o.region!==d.region)pool.push('Emirates','Qatar Airways','Turkish Airlines');
     if(o.country==='Nigeria'||d.country==='Nigeria')pool.push('Air Peace');
     if(km<3500&&o.region==='EU'&&d.region==='EU')pool.push('Ryanair','easyJet');
     if(km<4500&&o.region==='NA'&&d.region==='NA')pool.push('Southwest Airlines');
+    if(!o.region&&!d.region)pool.push('Emirates','Qatar Airways','Turkish Airlines','British Airways','Lufthansa','Air France');
     pool.push('Nbatools Air');
   }
   pool=pool.filter(function(v,i,a){return a.indexOf(v)===i;});
